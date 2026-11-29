@@ -279,9 +279,10 @@ button:disabled {
   background: rgba(15, 20, 34, 0.75);
   color: var(--text-muted);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 4px 7px;
-  border-radius: 7px;
-  font-size: 11.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.2;
 }
 
 .btn-icon:hover:not(:disabled) {
@@ -299,9 +300,10 @@ button:disabled {
   background: rgba(244, 63, 94, 0.14);
   color: var(--red);
   border: 1px solid rgba(244, 63, 94, 0.32);
-  padding: 4px 8px;
-  border-radius: 7px;
-  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.2;
 }
 
 .btn-del:hover:not(:disabled) {
@@ -311,9 +313,10 @@ button:disabled {
 .btn-save {
   background: var(--green);
   color: #052e16;
-  padding: 4px 9px;
-  border-radius: 7px;
-  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.2;
   font-weight: 700;
 }
 
@@ -1035,14 +1038,14 @@ textarea:focus {
 }
 
 #panel-tables .panel:first-child {
-  flex: 1.35 1 0;
+  flex: 2.25 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 #panel-tables .panel:last-child {
-  flex: 1 1 0;
+  flex: 0.9 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1162,14 +1165,13 @@ textarea:focus {
   width: 100%;
   height: 100%;
   overflow-x: auto;
-  overflow-y: auto;
+  overflow-y: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(9, 13, 22, 0.65);
-  scrollbar-width: thin;
 }
 
 .table-wrap.bifrost-page-flip {
@@ -1197,8 +1199,8 @@ table {
 
 th {
   text-align: left;
-  padding: clamp(6px, 0.85vh, 9px) 10px;
-  font-size: 10.5px;
+  padding: clamp(4px, 0.55vh, 6px) 10px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--gold);
@@ -1207,8 +1209,10 @@ th {
 }
 
 td {
-  padding: clamp(5px, 0.78vh, 8px) 10px;
+  padding: clamp(3px, 0.45vh, 5px) 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  line-height: 1.25;
   vertical-align: middle;
 }
 
