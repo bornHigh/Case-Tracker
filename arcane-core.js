@@ -1,7 +1,7 @@
 // Storage keys and pagination defaults for CaseFlow Arcane
 const STORAGE_KEY = 'caseflow_arcane_v4';
 const WALLPAPER_KEY = 'caseflow_arcane_wp_v4';
-const CASE_PAGE_SIZE = 5;
+const CASE_PAGE_SIZE = 10;
 const QA_PAGE_SIZE = 3;
 
 // Active table page and inline edit/remark state
