@@ -533,10 +533,11 @@ aside {
   animation:
     scrollUnroll 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) both,
     scrollFloat 4.6s ease-in-out 0.62s infinite;
-  filter:
-  drop-shadow(0 14px 22px rgba(0, 0, 0, 0.82))
-  drop-shadow(0 0 12px rgba(251, 191, 36, 0.55))
-  drop-shadow(0 0 28px rgba(245, 158, 11, 0.34));
+    filter:
+      drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85))
+      drop-shadow(0 0 10px rgba(251, 191, 36, 0.6))
+      drop-shadow(0 0 24px rgba(245, 158, 11, 0.36));
+
 }
 
 @keyframes scrollFloat {
