@@ -867,21 +867,62 @@ function getCleanScrollUrl(cb) {
       const ctx = c.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, c.width, c.height);
 
-      const frame = ctx.getImageData(0, 0, c.width, c.height);
+      const w = c.width;
+      const h = c.height;
+      const frame = ctx.getImageData(0, 0, w, h);
       const d = frame.data;
-      const [bgR, bgG, bgB] = d;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+
+      const isOuterBackdrop = (idx) => {
+        const p = idx * 4;
+        const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
+        if (a < 180) return true;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const sat = max - min;
-        const cornerDist = Math.hypot(r - bgR, g - bgG, b - bgB);
-        if (a < 150 || (max > 175 && sat < 24) || cornerDist < 64) {
-          d[i + 3] = 0;
-        } else if (cornerDist < 105) {
-          d[i + 3] = Math.round(((cornerDist - 64) / 41) * a);
+        const sat = max - Math.min(r, g, b);
+        return lum < 108 || (max > 175 && sat < 24);
+      };
+
+      const enqueue = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const idx = y * w + x;
+        if (visited[idx]) return;
+        visited[idx] = 1;
+        if (isOuterBackdrop(idx)) queue[tail++] = idx;
+      };
+
+      for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+      for (let y = 0; y < h; y++) { enqueue(0, y); enqueue(w - 1, y); }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        d[idx * 4 + 3] = 0;
+        const x = idx % w;
+        const y = (idx - x) / w;
+        enqueue(x + 1, y);
+        enqueue(x - 1, y);
+        enqueue(x, y + 1);
+        enqueue(x, y - 1);
+      }
+
+      // Feather 1px border touching cleared backdrop for smooth contour glow
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const p = idx * 4;
+          if (d[p + 3] === 0) continue;
+          const touchesVoid =
+            d[(idx - 1) * 4 + 3] === 0 ||
+            d[(idx + 1) * 4 + 3] === 0 ||
+            d[(idx - w) * 4 + 3] === 0 ||
+            d[(idx + w) * 4 + 3] === 0;
+          if (touchesVoid) d[p + 3] = Math.round(d[p + 3] * 0.45);
         }
       }
+
       ctx.putImageData(frame, 0, 0);
       cleanScrollDataUrl = c.toDataURL('image/png');
       cleanScrollFailed = false;
