@@ -948,11 +948,13 @@ function getCleanScrollUrl(cb) {
   img.src = './wallpapers/scroll.png';
 }
 
-// Refresh the sidebar scroll with either a procedural seal or a live prophecy
+// Refresh the sidebar scroll with either a procedural seal (20%) or a live prophecy (80%)
 function shiftArcaneRelic(options) {
+  // Find the scroll container in the sidebar
   const host = document.getElementById('oracleDisplay');
   if (!host) return;
 
+  // Restart the scroll unroll animation unless reduced motion is turned on
   if (!isReducedMotionPreferred()) {
     host.style.animation = 'none';
     void host.offsetWidth;
@@ -961,13 +963,16 @@ function shiftArcaneRelic(options) {
     host.style.animation = 'none';
   }
 
-  const showSigil = Math.random() < 0.5;
+  // Pick a symbol 20% of the time and a remark 80% of the time
+  const showSigil = Math.random() < 0.2;
   const innerHtml = showSigil ? forgeProceduralSeal() : forgeLiveProphecy(options);
 
+  // Place the parchment background and the chosen symbol or remark inside the scroll
   host.innerHTML = `
     <img class="scroll-art-bg" alt="" />
     <div class="scroll-content-layer">${innerHtml}</div>`;
 
+  // Load the transparent-keyed scroll artwork, or fall back to a styled box if missing
   const imgEl = host.querySelector('.scroll-art-bg');
   getCleanScrollUrl(url => {
     if (!imgEl || !imgEl.isConnected) return;
@@ -982,6 +987,7 @@ function shiftArcaneRelic(options) {
     }
   });
 
+  // Pause or play any SVG animations inside the scroll based on motion settings
   syncDecorativeSmilMotion(host);
 }
 
