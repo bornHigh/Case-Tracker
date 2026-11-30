@@ -876,11 +876,15 @@ function getCleanScrollUrl(cb) {
       let head = 0;
       let tail = 0;
 
-      // Clear every connected white/light-grey fake-transparency checkerboard pixel from the outer edges inward
+            // Strip low-alpha outer shadow haze so drop-shadow hugs only the solid scroll silhouette
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 210) d[i + 3] = 0;
+      }
+
       const isCheckerboardBg = (idx) => {
         const p = idx * 4;
         const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
-        if (a < 220) return true;
+        if (a === 0) return true;
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
         const sat = max - min;
