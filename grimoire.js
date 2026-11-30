@@ -889,18 +889,16 @@ function getCleanScrollUrl(cb) {
         }
       }
 
-        const isOuterBackdrop = (idx) => {
+      const isOuterBackdrop = (idx) => {
         const p = idx * 4;
         const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
         if (a < 180) return true;
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         const max = Math.max(r, g, b);
         const sat = max - Math.min(r, g, b);
-        // Only clear dark outer backdrop pixels and neutral checker pixels; stop before parchment or rollers
-        return lum < 78 || (max > 175 && sat < 24);
+        // Clear dark-brown/amber outer backdrop (lum < 138 and low blue channel b < 85), stop at cream parchment
+        return (lum < 138 && b < 85) || (max > 175 && sat < 24);
       };
-
-
 
       const enqueue = (x, y) => {
         if (x < padX || x >= w - padX || y < padY || y >= h - padY) return;
