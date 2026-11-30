@@ -892,14 +892,14 @@ function getCleanScrollUrl(cb) {
         const isOuterBackdrop = (idx) => {
         const p = idx * 4;
         const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
-        if (a < 220) return true;
+        if (a < 180) return true;
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const sat = max - min;
-        // Clear dark/warm outer vignette and neutral checker pixels, stop at solid parchment & roller edges
-        return lum < 135 || (sat > 55 && lum < 185) || (max > 175 && sat < 24);
+        const sat = max - Math.min(r, g, b);
+        // Only clear dark outer backdrop pixels and neutral checker pixels; stop before parchment or rollers
+        return lum < 78 || (max > 175 && sat < 24);
       };
+
 
 
       const enqueue = (x, y) => {
