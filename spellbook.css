@@ -563,8 +563,8 @@ aside {
   pointer-events: none;
   user-select: none;
   filter:
-    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 14px rgba(251, 191, 36, 0.45));
+    drop-shadow(0 0 4px rgba(254, 240, 138, 0.85))
+    drop-shadow(0 0 10px rgba(251, 191, 36, 0.55));
 }
 
 .scroll-content-layer {
