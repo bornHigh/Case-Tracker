@@ -478,13 +478,15 @@
     return 'borderline';
   }
 
-  /* Interpret KPI metrics without altering computeMetrics() or inventing missing numbers. */
+    /* Interpret KPI metrics without altering computeMetrics() or inventing missing numbers. */
   function analyzePerformance(tab, metrics) {
+    // Count logged cases and QA monits
     const cases = Array.isArray(tab && tab.cases) ? tab.cases : [];
     const audits = Array.isArray(tab && tab.qaAudits) ? tab.qaAudits : [];
     const hasAnyData = cases.length > 0 || audits.length > 0;
     const snapshot = buildSnapshot(tab, metrics);
 
+    // Count how many of the 5 core KPIs currently have valid numbers
     const definedCount = [
       metrics.csatPct,
       metrics.crtPct,
@@ -515,7 +517,7 @@
       };
     }
 
-    // 3. Collect active penalties and missed bonus thresholds
+    // 3. Collect all active penalties and missed bonus thresholds
     const woes = [];
     if (metrics.ahtPenalty > 0) woes.push({ metric: 'aht', type: 'penalty_aht', weight: 3 });
     if (metrics.rrPenalty > 0) woes.push({ metric: 'rr', type: 'penalty_rr', weight: 2 });
@@ -529,6 +531,7 @@
       woes.push({ metric: 'sqs', type: 'reward_missed', weight: 1 });
     }
 
+    // Collect all metrics currently earning a bonus
     const earnedRewards = [];
     if (metrics.csatBonus > 0) earnedRewards.push({ metric: 'csat', amount: metrics.csatBonus });
     if (metrics.crtBonus > 0) earnedRewards.push({ metric: 'crt', amount: metrics.crtBonus });
@@ -561,14 +564,14 @@
       hasSevereWoe: severeCount > 0
     };
 
-    // Multiple active woes
+    // Multiple active woes: pick ONE random failing metric instead of always AHT
     if (woes.length >= 2) {
-      const category = 'combined_woes';
+      const randomWoe = pickFrom(woes);
       return {
-        category,
-        overallBand: deriveOverallBand(category, metrics, definedCount, bandContext),
+        category: randomWoe.type,
+        overallBand: deriveOverallBand('combined_woes', metrics, definedCount, bandContext),
         severity: severeCount >= 2 ? 'high' : 'moderate',
-        focusMetric: woes[0].metric,
+        focusMetric: randomWoe.metric,
         snapshot
       };
     }
@@ -585,7 +588,7 @@
       };
     }
 
-    // All five metrics defined and meeting healthy thresholds
+    // All five metrics defined and meeting healthy thresholds: pick ONE random metric to highlight
     const allFiveHealthy = definedCount === 5 &&
       metrics.csatPct >= 94 &&
       metrics.crtPct >= 94 &&
@@ -594,35 +597,41 @@
       metrics.rrPct >= 84;
 
     if (allFiveHealthy) {
+      const healthyMetric = pickFrom(['csat', 'crt', 'sqs', 'aht', 'rr']);
       return {
         category: 'excellent',
         overallBand: deriveOverallBand('excellent', metrics, definedCount, bandContext),
         severity: 'praise',
-        focusMetric: 'overall',
+        focusMetric: healthyMetric,
         snapshot
       };
     }
 
+    // Highlight a random near-threshold metric if any exist
     if (approaching.length > 0) {
+      const randomNear = pickFrom(approaching);
       return {
         category: 'approaching',
         overallBand: deriveOverallBand('approaching', metrics, definedCount, bandContext),
         severity: 'moderate',
-        focusMetric: approaching[0].metric,
+        focusMetric: randomNear.metric,
         snapshot
       };
     }
 
+    // Highlight a random earned reward metric if any exist
     if (earnedRewards.length > 0) {
+      const randomEarned = pickFrom(earnedRewards);
       return {
         category: 'reward_earned',
         overallBand: deriveOverallBand('reward_earned', metrics, definedCount, bandContext),
         severity: 'praise',
-        focusMetric: earnedRewards[0].metric,
+        focusMetric: randomEarned.metric,
         snapshot
       };
     }
 
+    // Fewer than 5 metrics logged yet
     if (definedCount < 5) {
       return {
         category: 'partial',
@@ -633,6 +642,7 @@
       };
     }
 
+    // Fallback poor state
     return {
       category: 'poor',
       overallBand: deriveOverallBand('poor', metrics, definedCount, bandContext),
@@ -663,7 +673,7 @@
     return '';
   }
 
-  // Build or reuse the prophecy markup without mutating random state on cache hits
+  // Always forge a fresh, non-repeating prophecy without returning stale cached lines
   function forgeLiveProphecy(options) {
     const opts = options || {};
     const tab = opts.tab || (typeof getActiveTab === 'function' ? getActiveTab() : null);
@@ -672,24 +682,21 @@
     const m = opts.metrics || (typeof computeMetrics === 'function' ? computeMetrics(tab) : null);
     if (!m) return '“The scroll rests quiet.”';
 
-    const cacheKey = buildCacheKey(tab, m);
-    if (!opts.forceRefresh && cacheKey === lastCacheKey && lastRenderedMarkup) {
-      return lastRenderedMarkup;
-    }
-
+    // Analyze live metrics and pick a random Oracle voice
     const analysis = analyzePerformance(tab, m);
     const pKey = PERSONALITY_KEYS[Math.floor(Math.random() * PERSONALITY_KEYS.length)];
     const persona = PERSONALITIES[pKey];
 
+    // Pick a non-repeating remark and opener from the rolling history
     const pool = persona[analysis.category] || persona.partial || ['The ledger shifts quietly.'];
     const line = pickNonRepeating(pool, `${pKey}:${analysis.category}`);
     const opener = analysis.category === 'empty' ? '' : `${pickNonRepeating(persona.openers, `${pKey}:open`)} `;
     const statTag = formatMetricClause(analysis.focusMetric, m);
-
     const quote = `“${opener}${line}${statTag}”`;
-    lastCacheKey = cacheKey;
-    lastRenderedMarkup = `<div class="oracle-quote-only" data-oracle-voice="${persona.id}" data-oracle-state="${analysis.category}" data-oracle-band="${analysis.overallBand}"><span class="oracle-rune-divider">✦ ─── ✦</span>${quote}<span class="oracle-rune-divider">✦ ─── ✦</span></div>`;
 
+    // Build and return fresh HTML markup every time
+    lastCacheKey = buildCacheKey(tab, m);
+    lastRenderedMarkup = `<div class="oracle-quote-only" data-oracle-voice="${persona.id}" data-oracle-state="${analysis.category}" data-oracle-band="${analysis.overallBand}"><span class="oracle-rune-divider">✦ ─── ✦</span>${quote}<span class="oracle-rune-divider">✦ ─── ✦</span></div>`;
     return lastRenderedMarkup;
   }
 
@@ -697,14 +704,6 @@
   function prefersReducedMotion() {
     return Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
-
-  /* Arcane Manifestation: Layered glowing runic rings, sigil core & gentle breathing animation */
-  function forgeProceduralSeal() {
-    const pKey = PERSONALITY_KEYS[Math.floor(Math.random() * PERSONALITY_KEYS.length)];
-    const seed = Math.floor(Math.random() * 9000) + 1000;
-    const uid = `manifest_${pKey}_${seed}`;
-    const lobes = 6 + (seed % 5);
-    const reduced = prefersReducedMotion();
 
   // Track the last symbol style so the same variant does not repeat back-to-back
   let lastSealVariant = -1;
