@@ -922,10 +922,10 @@ function render() {
 
 // Search cases in the active month by Case ID or Client name and display matches in a modal
 function openSearchModal(query) {
-  const q = query.trim().toLowerCase();
+  const q = query.replace(/\D/g, '').trim();
   if (!q) return;
   const tab = getActiveTab();
-  const matches = tab.cases.filter(c => (c.id && c.id.toLowerCase().includes(q)) || (c.client && c.client.toLowerCase().includes(q)));
+  const hits = (tab.cases || []).filter(c => String(c.id).trim() === q);
   const container = document.getElementById('searchResultsBody');
   clearEl(container);
 
