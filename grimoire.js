@@ -1170,6 +1170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const searchInput = document.getElementById('caseSearchInput');
+  searchInput.addEventListener('input', () => { searchInput.value = searchInput.value.replace(/\D/g, ''); });
   document.getElementById('caseSearchBtn').addEventListener('click', () => openSearchModal(searchInput.value));
   searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); openSearchModal(searchInput.value); } });
   document.getElementById('closeSearchModalBtn').addEventListener('click', () => document.getElementById('searchModal').classList.add('hidden'));
