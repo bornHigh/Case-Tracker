@@ -869,7 +869,7 @@ function getCleanScrollUrl(cb) {
 
            const frame = ctx.getImageData(0, 0, c.width, c.height);
       const d = frame.data;
-      const bgR = d, bgG = d, bgB = d;
+      const bgR = d[0], bgG = d[1], bgB = d[2];
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const max = Math.max(r, g, b);
