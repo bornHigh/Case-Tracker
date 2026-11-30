@@ -349,6 +349,8 @@ aside {
 }
 
 .sidebar-top {
+  position: relative;
+  z-index: 25;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -370,17 +372,43 @@ aside {
   gap: 6px;
 }
 
-/* Collapsible archived months list */
+/* Frosted-glass overlay drawer for archived months (floats over the Oracle scroll) */
 .scrollable-months {
-  max-height: 115px;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 35;
+  max-height: clamp(180px, 34vh, 270px);
   overflow-y: auto;
-  padding-right: 4px;
-  transition: max-height 0.28s ease, opacity 0.22s ease;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.56);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(254, 240, 138, 0.14);
+  transform-origin: top center;
+  transform: translateY(0) scaleY(1);
+  opacity: 1;
+  scrollbar-width: thin;
+  transition:
+    max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s ease,
+    border-color 0.24s ease;
 }
 
 .scrollable-months.collapsed {
   max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
   opacity: 0;
+  border-color: transparent;
+  transform: translateY(-6px) scaleY(0.92);
   overflow: hidden;
   pointer-events: none;
 }
@@ -1713,15 +1741,10 @@ tr:hover td {
   }
 
   .scrollable-months {
-    position: absolute;
-    top: calc(var(--header-h) + 46px);
-    left: 12px;
-    z-index: 40;
-    background: var(--bg-panel-solid);
-    border: 1px solid var(--border-gold);
-    border-radius: 10px;
-    padding: 8px;
-    max-height: 200px;
+    left: auto;
+    right: 0;
+    min-width: 245px;
+    max-height: 220px;
   }
 
   main {
