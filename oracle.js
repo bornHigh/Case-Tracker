@@ -706,50 +706,132 @@
     const lobes = 6 + (seed % 5);
     const reduced = prefersReducedMotion();
 
-    // Distribute small spark nodes evenly around the outer runic ring
-    const ringNodes = [];
-    for (let i = 0; i < lobes; i++) {
-      const angle = (i * 2 * Math.PI) / lobes - Math.PI / 2;
-      const x = (60 + 44 * Math.cos(angle)).toFixed(1);
-      const y = (60 + 44 * Math.sin(angle)).toFixed(1);
-      ringNodes.push(`<circle class="manifest-spark-mote" cx="${x}" cy="${y}" r="${i % 2 === 0 ? '2.1' : '1.4'}" />`);
+  // Track the last symbol style so the same variant does not repeat back-to-back
+  let lastSealVariant = -1;
+  /* Arcane Manifestation: Generates 6 distinct sacred geometry seals & ink palettes */
+  function forgeProceduralSeal() {
+    // Pick a random voice key and seed for unique SVG gradient IDs
+    const pKey = PERSONALITY_KEYS[Math.floor(Math.random() * PERSONALITY_KEYS.length)];
+    const seed = Math.floor(Math.random() * 90000) + 10000;
+    const uid = `manifest_${pKey}_${seed}`;
+    const reduced = prefersReducedMotion();
+
+    // Ink palettes that stay crisp and dark against the parchment scroll
+    const palettes = [
+      { ring: '#5c1d24', dash: '#6b21a8', accent: '#7c2d12', gem: '#9333ea', glow: 'rgba(153, 27, 27, 0.30)' }, // Crimson & Violet
+      { ring: '#1e3a8a', dash: '#0f766e', accent: '#1d4ed8', gem: '#0284c7', glow: 'rgba(29, 78, 216, 0.28)' }, // Astral Cobalt & Teal
+      { ring: '#064e3b', dash: '#854d0e', accent: '#047857', gem: '#d97706', glow: 'rgba(4, 120, 87, 0.28)' },  // Emerald & Old Gold
+      { ring: '#4c1d95', dash: '#9f1239', accent: '#6d28d9', gem: '#e11d48', glow: 'rgba(109, 40, 217, 0.30)' },// Royal Amethyst & Rose
+      { ring: '#78350f', dash: '#7f1d1d', accent: '#92400e', gem: '#b45309', glow: 'rgba(146, 64, 14, 0.30)' }  // Burnished Bronze & Rust
+    ];
+    const pal = palettes[Math.floor(Math.random() * palettes.length)];
+
+    // Pick a different symbol variant than the previous one (0 to 5)
+    let variant = Math.floor(Math.random() * 6);
+    if (variant === lastSealVariant) {
+      variant = (variant + 1 + Math.floor(Math.random() * 5)) % 6;
+    }
+    lastSealVariant = variant;
+
+    // Build outer perimeter markers (sparks, ticks, or crescent nodes)
+    const count = 6 + (variant * 2);
+    const outerNodes = [];
+    for (let i = 0; i < count; i++) {
+      const angle = (i * 2 * Math.PI) / count - Math.PI / 2;
+      const x1 = (60 + 43 * Math.cos(angle)).toFixed(1);
+      const y1 = (60 + 43 * Math.sin(angle)).toFixed(1);
+      if (variant % 2 === 0) {
+        // Glowing spark dots around the ring
+        outerNodes.push(`<circle class="manifest-spark-mote" cx="${x1}" cy="${y1}" r="${i % 2 === 0 ? '2.2' : '1.3'}" style="fill:${pal.accent}" />`);
+      } else {
+        // Radial rune ticks pointing inward
+        const x2 = (60 + 49 * Math.cos(angle)).toFixed(1);
+        const y2 = (60 + 49 * Math.sin(angle)).toFixed(1);
+        outerNodes.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${pal.ring}" stroke-width="1.3" stroke-opacity="0.82" />`);
+      }
     }
 
+    // Choose a distinct sacred geometry middle frame and center sigil per variant
+    let middleGeometry = '';
+    let centerSigil = '';
+
+    if (variant === 0) {
+      // Variant 0: Hexagram Star & 4-Point Compass Rose
+      middleGeometry = `
+        <polygon points="60,28 87,75 33,75" class="manifest-sigil-frame" style="stroke:${pal.accent}" />
+        <polygon points="60,92 87,45 33,45" class="manifest-sigil-frame" style="stroke:${pal.accent}" />`;
+      centerSigil = `
+        <path d="M60 46 L64 56 L74 60 L64 64 L60 74 L56 64 L46 60 L56 56 Z" style="fill:${pal.ring}" />
+        <circle cx="60" cy="60" r="3.5" style="fill:${pal.gem}" />`;
+    } else if (variant === 1) {
+      // Variant 1: Rotated Twin Squares (Octagram) & All-Seeing Eye
+      middleGeometry = `
+        <rect x="38" y="38" width="44" height="44" class="manifest-sigil-frame" style="stroke:${pal.accent}" />
+        <rect x="38" y="38" width="44" height="44" transform="rotate(45 60 60)" class="manifest-sigil-frame" style="stroke:${pal.dash}" />`;
+      centerSigil = `
+        <path d="M44 60 Q60 46 76 60 Q60 74 44 60 Z" fill="none" stroke="${pal.ring}" stroke-width="1.6" />
+        <circle cx="60" cy="60" r="4.8" style="fill:${pal.gem}" />`;
+    } else if (variant === 2) {
+      // Variant 2: Triple Lunar Crescents & Sunburst Core
+      middleGeometry = `
+        <circle cx="60" cy="43" r="14" fill="none" stroke="${pal.accent}" stroke-width="1.2" />
+        <circle cx="45" cy="69" r="14" fill="none" stroke="${pal.accent}" stroke-width="1.2" />
+        <circle cx="75" cy="69" r="14" fill="none" stroke="${pal.accent}" stroke-width="1.2" />`;
+      centerSigil = `
+        <circle cx="60" cy="60" r="9" fill="none" stroke="${pal.ring}" stroke-width="1.5" />
+        <circle cx="60" cy="60" r="4" style="fill:${pal.gem}" />`;
+    } else if (variant === 3) {
+      // Variant 3: Arcane Diamond Lattice & Binding Cross
+      middleGeometry = `
+        <polygon points="60,25 95,60 60,95 25,60" class="manifest-sigil-frame" style="stroke:${pal.accent}" />
+        <line x1="60" y1="25" x2="60" y2="95" stroke="${pal.dash}" stroke-width="1.1" />
+        <line x1="25" y1="60" x2="95" y2="60" stroke="${pal.dash}" stroke-width="1.1" />`;
+      centerSigil = `
+        <polygon points="60,48 72,60 60,72 48,60" style="fill:${pal.ring}" />
+        <circle cx="60" cy="60" r="3.2" style="fill:${pal.gem}" />`;
+    } else if (variant === 4) {
+      // Variant 4: Pentagram Ward & Inner Chalice Triangle
+      middleGeometry = `
+        <polygon points="60,26 80,88 28,49 92,49 40,88" fill="none" stroke="${pal.accent}" stroke-width="1.25" stroke-linejoin="round" />`;
+      centerSigil = `
+        <polygon points="60,69 50,52 70,52" style="fill:${pal.ring}" />
+        <circle cx="60" cy="58" r="2.8" style="fill:${pal.gem}" />`;
+    } else {
+      // Variant 5: Concentric Astrolabe Rings & 6-Ray Starburst
+      middleGeometry = `
+        <circle cx="60" cy="60" r="35" fill="none" stroke="${pal.accent}" stroke-width="1.2" stroke-dasharray="8 4" />
+        <circle cx="60" cy="60" r="26" fill="none" stroke="${pal.dash}" stroke-width="1.2" />
+        <line x1="36" y1="46" x2="84" y2="74" stroke="${pal.accent}" stroke-width="1" />
+        <line x1="84" y1="46" x2="36" y2="74" stroke="${pal.accent}" stroke-width="1" />`;
+      centerSigil = `
+        <circle cx="60" cy="60" r="7.5" fill="none" stroke="${pal.ring}" stroke-width="1.6" />
+        <circle cx="60" cy="60" r="3.5" style="fill:${pal.gem}" />`;
+    }
+
+    // Assemble the layered animated SVG seal
     return `
-      <div class="arcane-manifestation${reduced ? ' reduced-motion' : ''}" data-manifest-seed="${seed}" aria-hidden="true">
-        <div class="manifest-bloom"></div>
+      <div class="arcane-manifestation${reduced ? ' reduced-motion' : ''}" data-manifest-seed="${seed}" data-seal-variant="${variant}" aria-hidden="true">
+        <div class="manifest-bloom" style="background: radial-gradient(circle, ${pal.glow} 0%, transparent 74%);"></div>
         <svg class="manifest-svg" viewBox="0 0 120 120">
           <defs>
             <radialGradient id="${uid}_aura" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="#991b1b" stop-opacity="0.34" />
-              <stop offset="55%" stop-color="#581c87" stop-opacity="0.16" />
-              <stop offset="100%" stop-color="#581c87" stop-opacity="0" />
+              <stop offset="0%" stop-color="${pal.ring}" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="${pal.dash}" stop-opacity="0" />
             </radialGradient>
-            <linearGradient id="${uid}_gold" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#7f1d1d" />
-              <stop offset="50%" stop-color="#92400e" />
-              <stop offset="100%" stop-color="#581c87" />
-            </linearGradient>
           </defs>
-
           <circle cx="60" cy="60" r="56" fill="url(#${uid}_aura)" class="manifest-layer-pulse-slow" />
-
           <g class="manifest-ring-outer">
-            <circle cx="60" cy="60" r="51" class="manifest-ring-line" />
-            <circle cx="60" cy="60" r="44" class="manifest-ring-dashed" />
-            ${ringNodes.join('')}
+            <circle cx="60" cy="60" r="51" class="manifest-ring-line" style="stroke:${pal.ring}" />
+            <circle cx="60" cy="60" r="43" class="manifest-ring-dashed" style="stroke:${pal.dash}" />
+            ${outerNodes.join('')}
           </g>
-
           <g class="manifest-ring-inner">
-            <circle cx="60" cy="60" r="33" class="manifest-ring-line" />
-            <polygon points="60,29 86,74 34,74" class="manifest-sigil-frame" />
-            <polygon points="60,91 86,46 34,46" class="manifest-sigil-frame" />
+            <circle cx="60" cy="60" r="33" class="manifest-ring-line" style="stroke:${pal.ring}" />
+            ${middleGeometry}
           </g>
-
           <g class="manifest-core-sigil">
-            <circle cx="60" cy="60" r="16" class="manifest-core-disc" />
-            <path d="M60 47 L64 56 L73 60 L64 64 L60 73 L56 64 L47 60 L56 56 Z" class="manifest-core-star" />
-            <circle cx="60" cy="60" r="4" class="manifest-core-gem" />
+            <circle cx="60" cy="60" r="16" class="manifest-core-disc" style="stroke:${pal.dash}" />
+            ${centerSigil}
           </g>
         </svg>
       </div>`;
