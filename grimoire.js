@@ -876,26 +876,40 @@ function getCleanScrollUrl(cb) {
       let head = 0;
       let tail = 0;
 
+      // Clear outer 3% rectangular frame so baked border lines cannot trap the flood-fill
+      const padX = Math.max(4, Math.round(w * 0.03));
+      const padY = Math.max(4, Math.round(h * 0.03));
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (x < padX || x >= w - padX || y < padY || y >= h - padY) {
+            const idx = y * w + x;
+            d[idx * 4 + 3] = 0;
+            visited[idx] = 1;
+          }
+        }
+      }
+
       const isOuterBackdrop = (idx) => {
         const p = idx * 4;
         const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
-        if (a < 180) return true;
+        if (a < 200) return true;
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         const max = Math.max(r, g, b);
         const sat = max - Math.min(r, g, b);
-        return lum < 108 || (max > 175 && sat < 24);
+        // Stop at the scroll's bright parchment/roller highlights (lum >= 152)
+        return lum < 152 || (max > 175 && sat < 24);
       };
 
       const enqueue = (x, y) => {
-        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        if (x < padX || x >= w - padX || y < padY || y >= h - padY) return;
         const idx = y * w + x;
         if (visited[idx]) return;
         visited[idx] = 1;
         if (isOuterBackdrop(idx)) queue[tail++] = idx;
       };
 
-      for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
-      for (let y = 0; y < h; y++) { enqueue(0, y); enqueue(w - 1, y); }
+      for (let x = padX; x < w - padX; x++) { enqueue(x, padY); enqueue(x, h - padY - 1); }
+      for (let y = padY; y < h - padY; y++) { enqueue(padX, y); enqueue(w - padX - 1, y); }
 
       while (head < tail) {
         const idx = queue[head++];
@@ -909,8 +923,8 @@ function getCleanScrollUrl(cb) {
       }
 
       // Feather 1px border touching cleared backdrop for smooth contour glow
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
+      for (let y = padY; y < h - padY; y++) {
+        for (let x = padX; x < w - padX; x++) {
           const idx = y * w + x;
           const p = idx * 4;
           if (d[p + 3] === 0) continue;
