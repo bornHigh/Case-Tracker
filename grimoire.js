@@ -922,28 +922,29 @@ function render() {
 
 // Search cases in the active month by Case ID or Client name and display matches in a modal
 function openSearchModal(query) {
-  const q = query.replace(/\D/g, '').trim();
+  const q = String(query || '').replace(/\D/g, '').trim();
   if (!q) return;
   const tab = getActiveTab();
   const hits = (tab.cases || []).filter(c => String(c.id).trim() === q);
-  const container = document.getElementById('searchResultsBody');
-  clearEl(container);
-
-  if (!matches.length) {
-    container.appendChild(makeEl('p', 'muted-text', `No matching cases found for "${query}".`));
+  const body = document.getElementById('searchResultsBody');
+  clearEl(body);
+  if (!hits.length) {
+    body.appendChild(makeEl('p', 'muted-text', `No cases found in "${tab.name}" matching Case ID "${q}".`));
   } else {
-    matches.forEach(c => {
+    hits.forEach(c => {
       const card = makeEl('div', 'search-hit-card');
-      const header = makeEl('div', 'panel-header'); header.style.marginBottom = '4px';
-      header.appendChild(makeEl('strong', '', `${c.id} — ${c.client || 'No Client'}`));
-      header.appendChild(makeEl('span', 'pill', c.csat));
+      const top = makeEl('div', 'panel-header');
+      top.style.marginBottom = '4px';
+      top.appendChild(makeEl('strong', '', `${c.id} — ${c.client || '—'}`));
+      top.appendChild(makeEl('span', `status-tag ${tagClass(c.csat)}`, c.csat));
+      card.appendChild(top);
       const grid = makeEl('div', 'search-hit-grid');
-      grid.appendChild(makeEl('div', '', `AHT: ${c.aht} mins`));
-      grid.appendChild(makeEl('div', '', `CRT NE: ${c.crt}`));
-      grid.appendChild(makeEl('div', '', `RR: ${c.rr}`));
-      card.appendChild(header); card.appendChild(grid);
+      grid.appendChild(makeEl('span', '', `AHT: ${c.aht} mins`));
+      grid.appendChild(makeEl('span', '', `CRT NE: ${c.crt}`));
+      grid.appendChild(makeEl('span', '', `RR: ${c.rr}`));
+      card.appendChild(grid);
       if (c.remark) card.appendChild(makeEl('div', 'search-hit-remark', `💬 Remarks: ${c.remark}`));
-      container.appendChild(card);
+      body.appendChild(card);
     });
   }
   document.getElementById('searchModal').classList.remove('hidden');
