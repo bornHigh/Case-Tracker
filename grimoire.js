@@ -889,15 +889,26 @@ function getCleanScrollUrl(cb) {
         }
       }
 
+      // Sample average color of the 4 outer corners of scroll.png
+      const cornerOffsets = [
+        0,
+        (w - 1) * 4,
+        ((h - 1) * w) * 4,
+        ((h - 1) * w + (w - 1)) * 4
+      ];
+      let bgR = 0, bgG = 0, bgB = 0;
+      cornerOffsets.forEach(o => { bgR += d[o]; bgG += d[o + 1]; bgB += d[o + 2]; });
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
       const isOuterBackdrop = (idx) => {
         const p = idx * 4;
         const r = d[p], g = d[p + 1], b = d[p + 2], a = d[p + 3];
         if (a < 180) return true;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         const max = Math.max(r, g, b);
         const sat = max - Math.min(r, g, b);
-        // Clear dark-brown/amber outer backdrop (lum < 138 and low blue channel b < 85), stop at cream parchment
-        return (lum < 102 && b < 72) || (max > 175 && sat < 24);
+        const distFromCorners = Math.hypot(r - bgR, g - bgG, b - bgB);
+        // Clear only pixels matching the outer backdrop color, stopping before the scroll's burned edge & rollers
+        return distFromCorners < 36 || (max > 175 && sat < 24);
       };
 
       const enqueue = (x, y) => {
