@@ -502,17 +502,18 @@ aside {
   color: var(--text-muted);
 }
 
-/* Fluid sidebar Oracle scroll container */
+/* Fluid sidebar Oracle scroll container with equal top & bottom breathing room */
 .arcane-oracle-card {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  margin: 2px 0;
-  padding: 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(14px, 2.2vh, 24px) 0;
   background: transparent;
   border: none;
   box-shadow: none;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -520,18 +521,28 @@ aside {
 
 .oracle-display {
   position: relative;
-  width: auto;
+  width: 100%;
   height: 100%;
-  max-width: 225px;
-  max-height: clamp(165px, 27vh, 245px);
+  max-width: 100%;
+  max-height: 100%;
   min-height: 0;
-  aspect-ratio: 248 / 292;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-origin: top center;
-  animation: scrollUnroll 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) both;
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.2));
+  transform-origin: center center;
+  animation:
+    scrollUnroll 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) both,
+    scrollFloat 4.6s ease-in-out 0.62s infinite;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.76)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.24));
+}
+
+@keyframes scrollFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0.45deg);
+  }
 }
 
 .oracle-display.scroll-art-fallback {
@@ -548,7 +559,7 @@ aside {
 .scroll-art-bg {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
   display: block;
   pointer-events: none;
   user-select: none;
@@ -594,9 +605,9 @@ aside {
 
 .oracle-quote-only {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(9px, 1.15vh, 11px);
+  font-size: clamp(11px, 1.45vh, 13.5px);
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.35;
   letter-spacing: 0.02em;
   color: #1f1308;
   text-shadow: 0 1px 0 rgba(255, 248, 225, 0.72);
@@ -604,10 +615,10 @@ aside {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 5px;
   width: 100%;
   max-height: 100%;
-  padding: 2px 3px;
+  padding: 4px 6px;
   overflow-wrap: anywhere;
   word-break: break-word;
   animation: prophecyInkFade 0.65s ease both;
@@ -642,8 +653,8 @@ aside {
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: clamp(76px, 12vh, 112px);
-  max-height: clamp(76px, 12vh, 112px);
+  max-width: clamp(108px, 18vh, 165px);
+  max-height: clamp(108px, 18vh, 165px);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
@@ -774,7 +785,7 @@ aside {
 /* Bonus rules box in the sidebar */
 .rules-box {
   flex-shrink: 0;
-  margin-top: auto;
+  margin-top: 0;
   background:
     radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.12), transparent 65%),
     rgba(12, 18, 32, 0.82);
