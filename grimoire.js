@@ -867,19 +867,19 @@ function getCleanScrollUrl(cb) {
       const ctx = c.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, c.width, c.height);
 
-           const frame = ctx.getImageData(0, 0, c.width, c.height);
+      const frame = ctx.getImageData(0, 0, c.width, c.height);
       const d = frame.data;
-      const bgR = d[0], bgG = d[1], bgB = d[2];
+      const [bgR, bgG, bgB] = d;
       for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
         const sat = max - min;
         const cornerDist = Math.hypot(r - bgR, g - bgG, b - bgB);
-        if ((max > 175 && sat < 24) || cornerDist < 54) {
+        if (a < 150 || (max > 175 && sat < 24) || cornerDist < 64) {
           d[i + 3] = 0;
-        } else if (cornerDist < 96) {
-          d[i + 3] = Math.round(((cornerDist - 54) / 42) * d[i + 3]);
+        } else if (cornerDist < 105) {
+          d[i + 3] = Math.round(((cornerDist - 64) / 41) * a);
         }
       }
       ctx.putImageData(frame, 0, 0);
