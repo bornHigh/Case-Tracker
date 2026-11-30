@@ -696,15 +696,23 @@ function renderCaseTable(tab) {
     }
     tbody.appendChild(tr);
 
-    if (expandedRemarkIdx === globalIdx) {
+        if (expandedRemarkIdx === globalIdx) {
       const rTr = makeEl('tr', 'remark-drawer-row');
       const rTd = makeEl('td'); rTd.colSpan = 7;
       const box = makeEl('div', 'remark-drawer-box');
       const area = makeEl('textarea'); area.placeholder = 'Write case remarks here...'; area.value = c.remark || ''; area.disabled = tab.archived;
+      if (!tab.archived) {
+        area.oninput = () => { c.remark = area.value.trim(); saveState(); };
+      }
       box.appendChild(area);
       if (!tab.archived) {
         const saveNoteBtn = makeEl('button', 'btn-primary btn-xs', 'Save Note'); saveNoteBtn.type = 'button';
-        saveNoteBtn.onclick = () => { c.remark = area.value.trim(); saveState(); render(); };
+        saveNoteBtn.onclick = () => {
+          c.remark = area.value.trim();
+          expandedRemarkIdx = null;
+          saveState();
+          render();
+        };
         box.appendChild(saveNoteBtn);
       }
       rTd.appendChild(box); rTr.appendChild(rTd); tbody.appendChild(rTr);
