@@ -897,7 +897,7 @@ function getCleanScrollUrl(cb) {
         const max = Math.max(r, g, b);
         const sat = max - Math.min(r, g, b);
         // Clear dark-brown/amber outer backdrop (lum < 138 and low blue channel b < 85), stop at cream parchment
-        return (lum < 138 && b < 85) || (max > 175 && sat < 24);
+        return (lum < 102 && b < 72) || (max > 175 && sat < 24);
       };
 
       const enqueue = (x, y) => {
