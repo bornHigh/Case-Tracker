@@ -936,7 +936,8 @@ function openSearchModal(query) {
       const top = makeEl('div', 'panel-header');
       top.style.marginBottom = '4px';
       top.appendChild(makeEl('strong', '', `${c.id} — ${c.client || '—'}`));
-      top.appendChild(makeEl('span', `status-tag ${tagClass(c.csat)}`, c.csat));
+      const csatTag = c.csat === 'Bounty' ? 'tag-pos' : c.csat === 'Doomed' ? 'tag-neg' : 'tag-neu';
+      top.appendChild(makeEl('span', `status-tag ${csatTag}`, c.csat));
       card.appendChild(top);
       const grid = makeEl('div', 'search-hit-grid');
       grid.appendChild(makeEl('span', '', `AHT: ${c.aht} mins`));
