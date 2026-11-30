@@ -346,6 +346,30 @@ function buildSelect(options, currentVal) {
   return sel;
 }
 
+// Open the circular Rite of Banishment modal for archived chronicles or logged cases
+function openBanishModal(actionLabel, targetName, onConfirm) {
+  const modal = document.getElementById('banishModal');
+  const actionEl = document.getElementById('banishActionLabel');
+  const nameEl = document.getElementById('banishTargetName');
+  const confirmBtn = document.getElementById('confirmBanishBtn');
+  const cancelBtn = document.getElementById('cancelBanishBtn');
+  if (actionEl) actionEl.textContent = actionLabel;
+  if (nameEl) nameEl.textContent = `"${targetName}"`;
+  modal.classList.remove('hidden');
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    confirmBtn.onclick = null;
+    cancelBtn.onclick = null;
+    modal.onclick = null;
+  };
+  confirmBtn.onclick = () => {
+    closeModal();
+    if (typeof onConfirm === 'function') onConfirm();
+  };
+  cancelBtn.onclick = closeModal;
+  modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+}
+
 // Render sidebar tabs, archive drawer, period controls, and KPI orbs with energy conduits
 function renderSidebarAndCards(tab, m) {
   const activeSlot = document.getElementById('activeMonthSlot');
@@ -363,37 +387,18 @@ function renderSidebarAndCards(tab, m) {
     const delBtn = makeEl('button', 'archive-del-btn', '✕');
     delBtn.type = 'button';
     delBtn.title = `Delete ${t.name}`;
-    delBtn.onclick = (e) => {
+        delBtn.onclick = (e) => {
       e.stopPropagation();
-      const modal = document.getElementById('banishModal');
-      const nameEl = document.getElementById('banishTargetName');
-      const confirmBtn = document.getElementById('confirmBanishBtn');
-      const cancelBtn = document.getElementById('cancelBanishBtn');
-
-      nameEl.textContent = `"${t.name}"`;
-      modal.classList.remove('hidden');
-
-      const closeModal = () => {
-        modal.classList.add('hidden');
-        confirmBtn.onclick = null;
-        cancelBtn.onclick = null;
-        modal.onclick = null;
-      };
-
-      confirmBtn.onclick = () => {
+      openBanishModal('Banish archived chronicle', t.name, () => {
         state.tabs = state.tabs.filter(x => x.id !== t.id);
         if (state.activeTabId === t.id) {
           const fallback = state.tabs.find(x => !x.archived) || state.tabs[0];
           if (fallback) state.activeTabId = fallback.id;
         }
-        closeModal();
         saveState();
         render();
         shiftArcaneRelic();
-      };
-
-      cancelBtn.onclick = closeModal;
-      modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+      });
     };
 
     row.appendChild(btn);
@@ -687,8 +692,18 @@ function renderCaseTable(tab) {
       if (!tab.archived) {
         const editBtn = makeEl('button', 'btn-icon', '✏️'); editBtn.type = 'button';
         editBtn.onclick = () => { editingCaseIdx = globalIdx; render(); };
-        const delBtn = makeEl('button', 'btn-del', '✕'); delBtn.type = 'button';
-        delBtn.onclick = () => { tab.cases.splice(globalIdx, 1); saveState(); render(); shiftArcaneRelic(); };
+                const delBtn = makeEl('button', 'btn-del', '✕'); delBtn.type = 'button';
+        delBtn.onclick = () => {
+          openBanishModal('Banish logged case', c.id, () => {
+            tab.cases.splice(globalIdx, 1);
+            editingCaseIdx = null;
+            expandedRemarkIdx = null;
+            saveState();
+            render();
+            shiftArcaneRelic();
+          });
+        };
+        
         grp.appendChild(editBtn); grp.appendChild(delBtn);
       }
       tdAct.appendChild(grp);
@@ -769,16 +784,25 @@ function renderQaTable(tab) {
       const tdScore = makeEl('td', q.score >= 90 ? 'txt-green' : 'txt-amber', `${q.score}%`);
       const tdAct = makeEl('td', 'text-right');
 
-      if (tab.archived) {
+   if (tab.archived) {
         tdAct.appendChild(makeEl('span', 'muted-text', 'Locked'));
       } else {
         const grp = makeEl('div', 'action-group');
         const editBtn = makeEl('button', 'btn-icon', '✏️'); editBtn.type = 'button';
         editBtn.onclick = () => { editingQaIdx = globalIdx; render(); };
         const delBtn = makeEl('button', 'btn-del', '✕'); delBtn.type = 'button';
-        delBtn.onclick = () => { tab.qaAudits.splice(globalIdx, 1); saveState(); render(); shiftArcaneRelic(); };
+        delBtn.onclick = () => {
+          openBanishModal('Banish QA monit', q.id, () => {
+            tab.qaAudits.splice(globalIdx, 1);
+            editingQaIdx = null;
+            saveState();
+            render();
+            shiftArcaneRelic();
+          });
+        };
         grp.appendChild(editBtn); grp.appendChild(delBtn); tdAct.appendChild(grp);
       }
+
       [tdId, tdAud, tdScore, tdAct].forEach(td => tr.appendChild(td));
     }
     qaBody.appendChild(tr);
