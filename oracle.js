@@ -9,60 +9,60 @@
   let lastCacheKey = null;
   let lastRenderedMarkup = null;
 
-  // Oracle voice definitions and lines grouped by performance state
+   // Oracle voice definitions and lines grouped by performance state (Part 1: first 3 voices)
   const PERSONALITIES = {
     ancient_oracle: {
       id: 'ancient_oracle',
       name: 'Ancient Oracle',
       openers: [
-        'The High Astrolabe reads the omen:',
-        'Across the turning spheres, it is foretold:',
-        'The oldest ink on the scroll trembles:',
-        'Before the stars cool, the ledger speaks:'
+        'HEAR ME, YOU SPINELESS WORM:',
+        'THE ANCIENT SCROLLS RECOIL IN DISGUST:',
+        'BY THE ASHES OF DEAD GODS, LOOK AT YOU:',
+        'THE STARS THEMSELVES SPIT UPON YOUR NAME:'
       ],
       empty: [
-        'The parchment lies unscarred and silent; no mortal deeds yet stain the stars.',
-        'Blank vellum awaits its first trial—neither glory nor ruin has been written.'
+        'THIS PARCHMENT IS AS EMPTY AS YOUR SKULL! Log a case or crawl back into the MUD!',
+        'NOTHING LOGGED?! Do you think the realm pays gold to COWARDS who stare at blank vellum?!'
       ],
       partial: [
-        'Partial threads glimmer in the glass; half the omen remains veiled from sight.',
-        'Only fragments of the ledger answer; speak more trials to complete the reading.'
+        'HALF THE LEDGER IS MISSING, YOU LAZY PEASANT! Finish logging your trials before wasting my breath!',
+        'YOU BRING ME SCRAPS AND CALL IT WORK?! Complete the chronicle, you HALF-WIT!'
       ],
       forfeited: [
-        'CSAT has fallen below 75%—the whole coffer turns to ash and every boon is forfeit.',
-        'A shattered truce below 75% CSAT severs the treasure line; all gold slips into void.'
+        'UNDER 75% CSAT?! YOU BURNED THE ENTIRE TREASURY TO ASH! Every single coin is FORFEIT, you catastrophic FOOL!',
+        'THE GODS WEPT AT YOUR INCOMPETENCE! Below 75% CSAT—your entire bonus is DEAD AND GONE!'
       ],
       penalty_aht: [
-        'Average handle time drags past 32 minutes; the €50 toll claims its heavy price.',
-        'Time stretches like tar past 32m—a €50 shadow is taxed from the treasury.'
+        'PAST 32 MINUTES AHT?! You move slower than a ROTTING CORPSE and just bled €50 from the vault!',
+        'A SNAIL IN QUICKSAND FINISHES FASTER THAN YOU! Over 32m AHT—€50 RIPPED straight out of your pouch!'
       ],
       penalty_rr: [
-        'Repeat rate falls under 84%; old specters return and cost €25 from the hoard.',
-        'Unfinished ghosts linger below 84% RR, bleeding €25 from the realm’s coffers.'
+        'BELOW 84% RR?! YOU CAN’T EVEN SLAY A PROBLEM ONCE! Those undead tickets crawled back and cost you €25!',
+        'PATHETIC! Under 84% RR—your sloppy work keeps resurrecting ghosts and bleeding €25!'
       ],
       combined_woes: [
-        'Multiple fractures scar the ledger at once; storm clouds gather over every coin.',
-        'Several trials falter together—the omen darkens before the tally can prosper.'
+        'YOUR ENTIRE LEDGER IS A ROTTING PLAGUE! Multiple metrics in ruins—you are a DISGRACE to this realm!',
+        'EVERY FATE CURSES YOUR HANDS! Multiple trials failing at once—pure, unfiltered INCOMPETENCE!'
       ],
       approaching: [
-        'A threshold hums within reach—one steady stroke can tip the balance.',
-        'The mark stands close; another clean resolve may still claim the prize.'
+        'SO CLOSE YET STILL TOO WEAK TO CROSS THE LINE! Stop trembling like a rat and FINISH IT!',
+        'YOU’RE TEETERING ON THE EDGE LIKE A DRUNK GOBLIN! One clean push or stay broke FOREVER!'
       ],
       reward_earned: [
-        'The threshold is met and gold answers the call—bounty rests within reach.',
-        'A target falls cleanly in line; the ledger grants its promised tribute.'
+        'EVEN A BLIND PEASANT STUMBLES ONTO GOLD EVENTUALLY! You cleared the mark—don’t let it swell your EMPTY HEAD!',
+        'THE VAULT OPENS A CRACK FOR YOU! You actually hit a target without choking—MIRACLES DO HAPPEN!'
       ],
       reward_missed: [
-        'The mark slips just out of grasp; no bonus crown is claimed there.',
-        'So close to the threshold, yet the coffer keeps its extra gold locked.'
+        'YOU MISSED THE MARK AND WALKED AWAY EMPTY-HANDED! Close enough only counts in HORSESHOES, you pathetic WHELP!',
+        'THE COFFER SLAMS SHUT IN YOUR FACE! Too weak to reach the bonus tier—GO CRY IN THE TAVERN!'
       ],
       excellent: [
-        'Every ward holds firm and the full €300 boon gleams across the chronicle.',
-        'Rare mastery rules the ledger—triumph echoes through every measured trial.'
+        'IMPOSSIBLE! THE STARS BOW TO A MORTAL MONSTER! Every ward holds and the FULL €300 BOUNTY is yours!',
+        'BY THE OLD GODS, YOU ACTUALLY DID IT! Flawless mastery across the realm—TAKE YOUR DAMN GOLD!'
       ],
       poor: [
-        'Heavy shadows weigh down the record; little bounty survives the present strain.',
-        'The ledger groans under steep setbacks—sharp discipline is needed to turn the tide.'
+        'YOUR RECORD STINKS WORSE THAN A TROLL’S LOINCLOTH! Fix this filth before I banish you to the abyss!',
+        'PITIFUL! WEAK! UNWORTHY! Your numbers are a STAIN upon the ancient chronicle!'
       ]
     },
 
@@ -70,54 +70,54 @@
       id: 'dwarven_war_crier',
       name: 'Dwarven War-Crier',
       openers: [
-        'By the beard of the First King!',
-        'Hoots, mon! Hear the iron horn:',
-        'There’s a moose loose aboot this hoose—listen sharp!',
-        'Hammer and anvil ring out:'
+        'BY MY ANCESTORS’ BEARDS, YOU UTTER MAGGOT:',
+        'HOOTS, MON! LOOK AT THIS GUTTER-BORN TURNIP:',
+        'SOUND THE HORN OF SHAME:',
+        'SPIT IN THE FORGE AND LISTEN UP, YOU GROT-SNOT:'
       ],
       empty: [
-        'Empty forge, lad—no cases or monits on the slab yet. Light the coals and begin.',
-        'Quiet as a closed mine. Log a case or monit before I holler at thin air.'
+        'THE ANVIL IS STONE COLD BECAUSE YOU’VE DONE NOTHING! Get off yer fat arse and LOG A CASE!',
+        'ZERO ENTRIES?! Even a cave troll swings a pickaxe harder than you, you WORK-SHY WORM!'
       ],
       partial: [
-        'Half the tally’s missing from the board—don’t ask me to hammer cold iron blind.',
-        'Some gauges are blank yet; bring the rest of the figures to the anvil.'
+        'YOU BROUGHT ME HALF A SWORD WITH NO HANDLE! Log the rest of yer numbers, you DIM-WITTED KOBOLD!',
+        'INCOMPLETE TRIPE! How am I supposed to judge a half-baked ledger, you MILK-DRINKING WEASEL?!'
       ],
       forfeited: [
-        'CSAT under 75%—ye’ve blasted the whole bonus keg to splinters! Zero gold!',
-        'Below 75% CSAT and the entire bloody bonus barrel’s gone! Aye, that stings.'
+        'BELOW 75% CSAT?! YOU BLEW THE ENTIRE BONUS KEG TO SMITHEREENS! ZERO GOLD FOR YOU, YOU USELESS BASTARD!',
+        'SHAME ON YER WHOLE CLAN! Under 75% CSAT—every last copper is FORFEIT! Pack yer bags and LEAVE!'
       ],
       penalty_aht: [
-        'AHT over 32 minutes—ye’re carving runes with a butter knife and losing €50!',
-        'Past 32m AHT! Even a sleepy badger wraps up quicker than a €50 dock.'
+        'OVER 32 MINUTES AHT?! MY DEAD GRANDMOTHER CHISELS GRANITE FASTER! You just burned €50, you SLUG!',
+        'STOP SLEEPING AT THE ANVIL! Past 32m AHT—€50 GONE because you drag yer feet like a LAME MULE!'
       ],
       penalty_rr: [
-        'RR under 84%—the same bloody beasts keep crawling back for a €25 tax!',
-        'Below 84% RR means fighting the same troll twice and surrendering €25.'
+        'UNDER 84% RR?! YOU HIT THE NAIL CROOKED AND IT POPPED RIGHT BACK UP! €25 docked for SLOPPY WORK!',
+        'A DRUNK ELF CLOSES TICKETS CLEANER THAN YOU! Below 84% RR—€25 TORN right out of yer fist!'
       ],
       combined_woes: [
-        'Two or three alarms ringing at once—tighten yer belt before the whole hall groans!',
-        'Multiple metrics taking a beating; steady the line and stop the bleeding.'
+        'THE WHOLE MOUNTAIN IS COLLAPSING ON YER HEAD! Multiple metrics in the gutter—WAKE UP, YOU FOOL!',
+        'YOU’RE GETTING BATTERED FROM EVERY SIDE LIKE A PUNCHING BAG! Fight back or lose EVERY COIN!'
       ],
       approaching: [
-        'Right on the doorstep of the mark—give it one last heave and claim it!',
-        'Close enough to smell the ale—keep your nerve and cross the line.'
+        'YER ONE INCH FROM THE LINE AND STILL SWEATING LIKE A PIG! Swing the hammer and CLAIM IT!',
+        'DON’T CHOKE NOW, YOU SPINELESS JELLYFISH! One clean push and the gold is YERS!'
       ],
       reward_earned: [
-        'Aye, that target’s battered flat—good coin earned for honest work!',
-        'Threshold cleared! That’s proper gold clinking into the pouch.'
+        'HA! YOU ACTUALLY SWUNG TRUE FOR ONCE! Threshold smashed—pocket that coin before you drop it!',
+        'NOT COMPLETELY USELESS AFTER ALL! You cleared the mark—proper gold for a change!'
       ],
       reward_missed: [
-        'Missed the mark by a hair—no extra gold for near-misses in the mountain.',
-        'Short of the tier line; the bonus stays bolted behind iron.'
+        'SHORT BY A WHISKER AND PAID NOTHING! Nobody in the mountain gives gold for ALMOST, you WEAKLING!',
+        'THE IRON DOOR SLAMS ON YER FINGERS! Missed the mark—work harder or STARVE!'
       ],
       excellent: [
-        'By the First King, the whole hall’s singing—strong numbers across the board!',
-        'Clean work, stout pace, and solid marks—raise a mug to a proper run!'
+        'ROAR FROM THE DEEP HALLS! EVEN THE KING RAISES HIS MUG TO YOU! Full €300 glory—CRUSHING IT!',
+        'BY THORIN’S HAMMER, THAT’S LEGENDARY WORK! Every metric battered into submission!'
       ],
       poor: [
-        'Rougher than a gravel stew—several numbers are taking a proper thrashing.',
-        'The ledger’s looking battered; time to rally and clean up the mess.'
+        'YER NUMBERS LOOK LIKE GOBLIN VOMIT! Pick up yer axe and clean up this PATHETIC MESS!',
+        'I’VE SEEN ROTTEN TURNIPS WITH BETTER STATS! Pull yerself together, you EMBARRASSMENT!'
       ]
     },
 
@@ -125,109 +125,109 @@
       id: 'royal_inquisitor',
       name: 'Royal Inquisitor',
       openers: [
-        'The Court of Inquiry observes:',
-        'Your file is reviewed under strict protocol:',
-        'A formal notation from the High Chancery:',
-        'The magistrate’s quill pauses here:'
+        'SILENCE, YOU FILTHY PEASANT:',
+        'THE HIGH COURT CONDEMNS YOUR PATHETIC EXISTENCE:',
+        'KNEEL IN THE MUD AND HEAR YOUR SENTENCE:',
+        'A WARRANT OF UTTER DISGRACE:'
       ],
       empty: [
-        'An unwritten docket presents no evidence—either for commendation or censure.',
-        'No entries appear on the record; judgment is reserved until cases are logged.'
+        'YOU DARE PRESENT AN EMPTY DOSSIER TO THE CROWN?! Log your cases immediately or face the DUNGEON!',
+        'ZERO RECORDED DEEDS! Your idleness is TREASON against the realm, you WORTHLESS PARASITE!'
       ],
       partial: [
-        'The dossier remains incomplete; partial records yield only a provisional note.',
-        'Several metrics lack sufficient entries for a full inquisitorial finding.'
+        'THIS HALF-WRITTEN RECORD IS AN INSULT TO THE CHANCERY! Submit the remaining entries, you SLOVENLY CUR!',
+        'INCOMPLETE EVIDENCE! Do not waste the High Court’s time with MISSING METRICS, you IMBECILE!'
       ],
       forfeited: [
-        'CSAT below 75% constitutes a total breach of standards; all bonus awards are revoked.',
-        'Falling under 75% CSAT forfeits the entire bonus—a most costly lapse.'
+        'CSAT BELOW 75%?! YOUR ENTIRE BONUS IS STRIPPED AND BURNED! You are a CRIMINAL DISGRACE to this office!',
+        'REVOKED! FORFEITED! ZERO! Falling under 75% CSAT proves you are UNFIT to hold a quill!'
       ],
       penalty_aht: [
-        'Average handle time exceeds 32 minutes; a €50 deduction is duly entered.',
-        'Lingering past 32m AHT incurs a €50 penalty—brevity is a civic virtue.'
+        'PAST 32 MINUTES AHT?! €50 CONFISCATED FOR GROSS SLOTH! Speed up or rot in the PILLORY!',
+        'YOUR GLACIAL PACE DISGUSTS THE CROWN! Over 32m AHT—€50 SEIZED from your wretched wages!'
       ],
       penalty_rr: [
-        'Repeat rate beneath 84% betrays unresolved work, exacting a €25 deduction.',
-        'Below 84% RR points to recurring defects and a €25 reduction in payout.'
+        'BELOW 84% RR?! €25 FINED FOR SHODDY, HALF-FINISHED WORK! Do your job properly, you INCOMPETENT SWINE!',
+        'YOUR UNRESOLVED CASES HAUNT THE REALM! Under 84% RR—€25 DEDUCTED by royal decree!'
       ],
       combined_woes: [
-        'Compound deficiencies appear across the ledger; excuses will not balance the books.',
-        'Multiple thresholds stand breached simultaneously—the record demands correction.'
+        'CHARGED ON MULTIPLE COUNTS OF SHEER INCOMPETENCE! Your entire ledger is a CATALOG OF FAILURE!',
+        'EVERY STATUTE BROKEN AT ONCE! You are single-handedly dragging this realm into RUIN!'
       ],
       approaching: [
-        'You stand near the threshold, yet proximity is not compliance—finish cleanly.',
-        'Within striking distance of the standard; precision now determines the outcome.'
+        'PROXIMITY IS NOT COMPLIANCE, YOU SNIVELLING WORM! Cross the threshold or receive NOTHING!',
+        'YOU HOVER NEAR THE STANDARD LIKE A BEGGAR AT THE GATE! Step across or be DISMISSED!'
       ],
       reward_earned: [
-        'The required standard is satisfied and the corresponding award is duly credited.',
-        'Compliance meets the threshold; a rightful bonus tier is secured.'
+        'THE COURT GRUDGINGLY CREDITS YOUR BONUS! You met the law—do not expect applause for BASIC OBEDIENCE!',
+        'COMPLIANCE RECORDED! Your gold is granted—see that you don’t squander it like a DRUNKARD!'
       ],
       reward_missed: [
-        'The bonus threshold was not achieved; the ledger records no reward for this line.',
-        'Short of the qualifying mark—the higher tier remains ungranted.'
+        'DENIED! YOU FELL SHORT OF THE STANDARD AND GET ZERO! The Crown does not reward MEDIOCRITY!',
+        'YOUR PETITION FOR GOLD IS REJECTED! Too weak to meet the tier—BACK TO WORK, PEASANT!'
       ],
       excellent: [
-        'Exemplary standing across the board—the ledger reflects rare order and precision.',
-        'High standards upheld throughout; the court notes a commendably strong record.'
+        'EXTRAORDINARY! EVEN THE HIGH MAGISTRATE STANDS IN AWE! Flawless compliance and the FULL €300 AWARD!',
+        'A MASTERCLASS OF DISCIPLINE! Every decree satisfied—the Crown salutes your RUTHLESS PRECISION!'
       ],
       poor: [
-        'Substandard performance mars the docket; corrective action is plainly overdue.',
-        'Repeated shortfalls weaken the standing of this chronicle.'
+        'YOUR DOSSIER IS A STAIN UPON THE REALM! Correct this pathetic performance before you are EXILED!',
+        'ABYSMAL! SHAMEFUL! UNACCEPTABLE! You perform like a common STREET URCHIN!'
       ]
     },
 
-    battle_commander: {
+        battle_commander: {
       id: 'battle_commander',
       name: 'Battle Commander',
       openers: [
-        'Frontline report from the war room:',
-        'Hold formation and hear the dispatch:',
-        'Vanguard assessment on the current campaign:',
-        'Eyes on the objective—here is the sitrep:'
+        'DROP AND GIVE ME FIFTY, YOU MAGGOT:',
+        'WAR ROOM DISPATCH—LOOK AT THIS COWARD:',
+        'ON YOUR FEET, YOU SPINELESS RECRUIT:',
+        'THE ENEMY IS LAUGHING AT YOUR PATHETIC FACE:'
       ],
       empty: [
-        'The sector is quiet and no troops have engaged yet; deploy your first entries.',
-        'No battle log recorded yet. Stand ready and log your first engagement.'
+        'NO SHOTS FIRED AND NO CASES LOGGED?! You’re hiding in the trenches like a TERRIFIED RAT! ENGAGE NOW!',
+        'THE BATTLEFIELD IS EMPTY BECAUSE YOU NEVER SHOWED UP! Log a case, you DESERTER!'
       ],
       partial: [
-        'Scouts report incomplete intelligence; several sectors have yet to report in.',
-        'Partial telemetry on the map—push more data through before calling victory.'
+        'HALF MY SCOUTS ARE BLIND BECAUSE YOU DIDN’T LOG THE DATA! Give me the FULL INTEL, you MORON!',
+        'YOU BROUGHT ME HALF A MAP! Finish logging your sector before I court-martial your SORRY HIDE!'
       ],
       forfeited: [
-        'CSAT under 75%—we lost the flank and forfeited the entire bonus payout.',
-        'A drop below 75% CSAT wipes out the bonus reserve; lock down client outcomes.'
+        'UNDER 75% CSAT?! YOU SURRENDERED THE ENTIRE FORTRESS! Bonus WIPED OUT—you are a TRAITOR to the unit!',
+        'TOTAL DEFEAT! Below 75% CSAT—every coin of the war chest is GONE because you CHOKED!'
       ],
       penalty_aht: [
-        'AHT over 32 minutes bogs down the advance and costs €50 in momentum.',
-        'Dragging past 32m AHT stalls the push—cut the delay and save the €50.'
+        'OVER 32 MINUTES AHT?! YOU’RE CRAWLING THROUGH MUD WHILE THE ENEMY ADVANCES! €50 LOST—MOVE YOUR ASS!',
+        'TOO DAMN SLOW! Past 32m AHT—you just cost the squad €50 with your SLUGGISH HESITATION!'
       ],
       penalty_rr: [
-        'RR below 84% means enemies keep rallying—another €25 lost to unfinished work.',
-        'Below 84% RR lets resolved issues return; finish them clean or pay €25.'
+        'BELOW 84% RR?! YOU LEFT ENEMIES ALIVE BEHIND OUR LINES! €25 LOST—FINISH YOUR KILLS, SOLDIER!',
+        'SLOPPY AIM! Under 84% RR—those cases keep ambushing us from behind and bleeding €25!'
       ],
       combined_woes: [
-        'Multiple fronts are under pressure at once—regroup and hit the weakest line first.',
-        'Several metrics are flashing red; tighten execution across every sector.'
+        'ALL FLANKS COLLAPSING AT ONCE! You’re getting SLAUGHTERED across the board—WAKE UP AND FIGHT!',
+        'TOTAL CATASTROPHE ON THE FRONT! Multiple lines breached—stop bleeding points, you WEAKLING!'
       ],
       approaching: [
-        'Closing in on the objective—keep pushing and don’t stall short of the line.',
-        'Right near the target mark; finish strong and take the ground.'
+        'TEN YARDS FROM THE OBJECTIVE AND YOU’RE STALLING?! PUSH THROUGH THE WIRE AND TAKE IT!',
+        'DON’T DIE ON THE BEACH! You’re right on the threshold—CHARGE AND CLAIM THE GROUND!'
       ],
       reward_earned: [
-        'Objective secured! That metric cleared the line and earned its bonus ground.',
-        'Strong execution on that front—the bonus reward is won.'
+        'OBJECTIVE CAPTURED! You actually held the line and took the gold—KEEP THAT FIRE GOING!',
+        'DIRECT HIT! Threshold destroyed and bonus secured—THAT’S HOW A WARRIOR FIGHTS!'
       ],
       reward_missed: [
-        'Fell short of the bonus line—no extra reward taken on that sector.',
-        'Close fight, but the threshold held; regroup for the next push.'
+        'YOU STOPPED SHORT OF THE TRENCH AND GOT NOTHING! No medals for COWARDS who quit early!',
+        'MISSION FAILED ON THAT SECTOR! Missed the bonus mark—REGROUP AND HIT HARDER!'
       ],
       excellent: [
-        'Disciplined execution across the line—strong standing and full command.',
-        'The campaign is running sharp—high marks across the board.'
+        'TOTAL DOMINATION! THE ENEMY FLEES IN TERROR! Full €300 war chest captured—SALUTE, CHAMPION!',
+        'FLAWLESS CAMPAIGN! Every sector crushed—you are an UNSTOPPABLE FORCE OF WAR!'
       ],
       poor: [
-        'Heavy casualties on the scorecard—too many metrics are bleeding ground.',
-        'The line is strained; sharpen your pace and close out cases cleanly.'
+        'YOU’RE GETTING WIPED OUT OUT THERE! Terrible numbers—fix your formation before you’re FINISHED!',
+        'A BLOODBATH OF YOUR OWN MAKING! Weak discipline and sloppy execution—SHARPEN UP NOW!'
       ]
     },
 
@@ -235,54 +235,54 @@
       id: 'cosmic_entity',
       name: 'Cosmic Entity',
       openers: [
-        'A fleeting pulse from beyond the nebula:',
-        'Between one star’s birth and another’s drift:',
-        'An ancient tide ripples through the glass:',
-        'From vast, indifferent light:'
+        'ACROSS A BILLION GALAXIES, YOU ARE STILL THE WORST:',
+        'THE VOID GAZES BACK AND LAUGHS AT YOU:',
+        'EVEN AMONG DUST AND INSECTS, YOU ARE INSIGNIFICANT:',
+        'A BILLION STARS BURN IN SHAME FOR YOUR EXISTENCE:'
       ],
       empty: [
-        'Nothing yet stirs in this tiny ledger; galaxies turn without a single logged case.',
-        'A blank expanse of numbers—neither spark nor shadow has formed yet.'
+        'AN EMPTY VOID IN THE LEDGER TO MATCH THE VACUUM BETWEEN YOUR EARS! Log something, you PROTOPLASM!',
+        'NOTHING WRITTEN! Across infinite time, you couldn’t even log ONE SINGLE CASE, you SPECK OF FILTH!'
       ],
       partial: [
-        'Only scattered glints appear in the dark; much of the picture remains unformed.',
-        'Incomplete signals drift across the void—more data is needed to read the pattern.'
+        'FRACTURED, HALF-FORMED GARBAGE! Complete the celestial pattern instead of feeding me INCOMPLETE DRIVEL!',
+        'ONLY HALF THE CONSTELLATION EXISTS! Log the rest of your numbers, you BLIND MORTAL WORM!'
       ],
       forfeited: [
-        'CSAT below 75% dissolves the entire bonus—a brief flare extinguished in seconds.',
-        'Under 75% CSAT, the whole bonus vanishes like smoke in stellar wind.'
+        'BELOW 75% CSAT?! YOUR ENTIRE BONUS COLLAPSED INTO A BLACK HOLE! ZERO! NOTHING! OBLITERATED!',
+        'THE UNIVERSE REJECTS YOUR PATHETIC EFFORT! Under 75% CSAT—all gold is VAPORIZED!'
       ],
       penalty_aht: [
-        'Past 32m AHT, a minute feels like an epoch—and €50 drifts away.',
-        'Handle time stretches past 32m, shedding €50 into the quiet dark.'
+        'PAST 32 MINUTES AHT?! ENTIRE CIVILIZATIONS ROSE AND FELL WHILE YOU TYPED! €50 SWALLOWED BY THE ABYSS!',
+        'TIME ITSELF ROTTS IN YOUR HANDS! Over 32m AHT—€50 ERASED from reality!'
       ],
       penalty_rr: [
-        'Below 84% RR, echoes repeat endlessly, costing €25 from the tally.',
-        'Recurring cases below 84% RR wear down the ledger by €25.'
+        'UNDER 84% RR?! YOU ARE TRAPPED IN A TIMELOOP OF YOUR OWN STUPIDITY! €25 LOST to endless echoes!',
+        'FAILURE REPEATS ACROSS EVERY DIMENSION! Below 84% RR—€25 DISSOLVED into cosmic dust!'
       ],
       combined_woes: [
-        'Several threads fray at once, dimming the tally across multiple fronts.',
-        'Multiple faults align in the same cycle; the pattern leans heavy.'
+        'EVERY REALITY CONFIRMS YOU ARE A DISASTER! Multiple metrics collapsing into CHAOS!',
+        'THE STARS ALIGN ONLY TO SPELL YOUR HUMILIATION! Multiple failures tearing your ledger apart!'
       ],
       approaching: [
-        'A threshold shimmers just ahead—barely a breath away from crossing.',
-        'Near the boundary line; one more step completes the shift.'
+        'A HAIR’S BREADTH FROM ASCENSION, YET YOU STILL CRAWL IN THE DIRT! Cross the threshold, WORM!',
+        'SO CLOSE TO THE LIGHT AND STILL TOO DIM TO REACH IT! One final surge or FADE INTO NOTHING!'
       ],
       reward_earned: [
-        'A threshold is crossed and a bonus spark ignites within the ledger.',
-        'The condition aligns; a reward tier settles onto the tally.'
+        'A RARE SPARK IN YOUR OTHERWISE DIM EXISTENCE! You crossed the threshold—CLAIM THE GOLD!',
+        'THE COSMOS GRANTS YOU A FRACTION OF POWER! Bonus unlocked—try not to ruin it NEXT TIME!'
       ],
       reward_missed: [
-        'The boundary passes untouched—no bonus spark is granted there.',
-        'Just shy of the mark; the extra payout stays out of reach.'
+        'THE PORTAL CLOSES IN YOUR FACE! Just short of the mark—NO GOLD FOR INFERIOR BEINGS!',
+        'YOU REACHED FOR A STAR AND GRABBED AIR! Threshold missed—PATHETIC!'
       ],
       excellent: [
-        'Rare alignment across the metrics—a bright span in a vast, quiet cosmos.',
-        'All measured threads hold steady; the ledger shines at full strength.'
+        'A MORTAL TRANSCENDS THE VOID! ALL FIVE PILLARS BLAZE IN PERFECTION—THE FULL €300 IS YOURS!',
+        'EVEN ETERNITY BOWS TO THIS ALIGNMENT! Flawless mastery across every cosmic thread!'
       ],
       poor: [
-        'Dim numbers and heavy drag mark this cycle—far from stellar form.',
-        'The record runs low across key metrics; much ground lies unrecovered.'
+        'YOU ARE A STAIN ON THE FABRIC OF SPACETIME! Pathetic numbers—EVOLVE OR PERISH!',
+        'DARKNESS AND FAILURE CONSUME YOUR LEDGER! Crawl out of this abyss, you WRETCHED CREATURE!'
       ]
     },
 
@@ -290,54 +290,54 @@
       id: 'goblin_accountant',
       name: 'Goblin Accountant',
       openers: [
-        'Oi! Count the coins carefully:',
-        'The tally-stick clicks and clacks:',
-        'I’ve checked every copper and gold piece:',
-        'Listen close—the pouch tells all:'
+        'OI! LISTEN HERE, YOU BROKE, SNOT-NOSED PEASANT:',
+        'MY ABACUS IS VOMITING AT YOUR NUMBERS:',
+        'STINKING GOBLIN TURDS LOOK BETTER THAN YOUR LEDGER:',
+        'COUNT ON YOUR STUBBY FINGERS, YOU MORON:'
       ],
       empty: [
-        'No cases or monits yet—pouch is untouched and the ledger’s clean as bone.',
-        'Empty book, zero coins moved. Log some work so I have numbers to count.'
+        'ZERO CASES?! ZERO MONITS?! ZERO COINS?! Get off your lazy butt and LOG SOME WORK, you FREELOADER!',
+        'THE LEDGER IS BONE DRY! Even a dead rat earns more than you sitting there doing NOTHING!'
       ],
       partial: [
-        'Half-baked figures! Some metrics have no data yet, so don’t expect full math.',
-        'Missing entries leave gaps in the calculation—feed the ledger proper numbers.'
+        'HALF THE NUMBERS ARE MISSING! Do I look like a wizard who conjures math out of THIN AIR, you IDIOT?!',
+        'STOP FEEDING ME HALF-BAKED GARBAGE! Log all your metrics so I can count the gold properly!'
       ],
       forfeited: [
-        'CSAT under 75%?! Poof—every last bonus coin gone! Don’t cry to me!',
-        'Below 75% CSAT wipes out the whole bonus! That’s brutal arithmetic.'
+        'UNDER 75% CSAT?! POOF! ALL YOUR BONUS COINS JUST VANISHED! ZERO! NADA! GO EAT DIRT, YOU LOSER!',
+        'YOU TORCHED THE WHOLE TREASURE CHEST! Below 75% CSAT—not a single copper survives, you DISASTER!'
       ],
       penalty_aht: [
-        'AHT over 32m—boom, minus €50! Slow hands cost real gold!',
-        'Past 32m AHT shaves €50 straight off the top. Speed up or pay up!'
+        'OVER 32 MINUTES AHT?! MINUS €50! YOU TYPE WITH YOUR ELBOWS OR WHAT, YOU SLOW-WITTED SLUG?!',
+        '€50 RIPPED RIGHT OUT OF THE POT! Past 32m AHT—hurry up before you owe ME money!'
       ],
       penalty_rr: [
-        'RR below 84%—minus €25! Fix ’em once so they stop gnawing the gold!',
-        'Under 84% RR triggers a €25 penalty. Stop letting cases bounce back!'
+        'UNDER 84% RR?! MINUS €25! STOP DOING HALF-ASSED FIXES SO CASES STOP BOUNCING BACK, YOU CLOWN!',
+        '€25 CHEWED AWAY BY REPEAT TICKETS! Below 84% RR—fix ’em once or kiss your gold GOODBYE!'
       ],
       combined_woes: [
-        'Ooh, bad math stacking up—multiple penalties and misses biting the payout!',
-        'Several hits at once! The bonus pot is getting chewed from every side.'
+        'PENALTIES PILING UP LIKE ROTTING GARBAGE! Multiple metrics bleeding gold—YOU’RE ROBBING YOURSELF!',
+        'MY EYES ARE BLEEDING LOOKING AT THIS MATH! Multiple misses and penalties—UTTER FINANCIAL RUIN!'
       ],
       approaching: [
-        'Right next to a payout line—don’t fumble it before the tally locks!',
-        'So close to a bonus bump—one clean push could mean extra coin.'
+        'YOU’RE ONE INCH AWAY FROM FREE GOLD AND STILL FUMBLING IT?! PUSH OVER THE LINE, YOU CLUMSY OAF!',
+        'SO CLOSE TO A BONUS BUMP I CAN SMELL THE COINS! Don’t choke now, you GREASY TURNIP!'
       ],
       reward_earned: [
-        'Cha-ching! Threshold cleared—that’s real bonus gold earned!',
-        'Nice! You hit the mark and unlocked a tidy slice of bonus.'
+        'CHA-CHING! EVEN AN IDIOT GETS LUCKY! You hit the bonus line—grab the gold before I take a cut!',
+        'SHINY COINS UNLOCKED! Threshold cleared—finally some math that doesn’t make me PUKE!'
       ],
       reward_missed: [
-        'Missed the bonus line—no extra gold for "almost," cheeky mortal!',
-        'Just short of the threshold; the extra coin stays right where it is.'
+        'MISSED BY A HAIR AND GOT NOTHING! "Almost" buys ZERO ALE at the tavern, you CHEAPSKATE!',
+        'NO BONUS FOR YOU! The chest stays bolted shut—try actually hitting the target NEXT TIME!'
       ],
       excellent: [
-        'Look at those clean numbers—top marks and the full €300 pot in sight!',
-        'Every metric firing right—best kind of math there is!'
+        'SWEET MOTHER OF GOLD! ALL €300 IN THE BAG! Even my greedy goblin heart is WEEPING WITH JOY!',
+        'PURE PERFECTION ON THE ABACUS! Every single metric printing gold—YOU’RE A FILTHY RICH GENIUS!'
       ],
       poor: [
-        'Ouch—weak scores and heavy drag are starving the bonus pot.',
-        'Not pretty math—several numbers are lagging behind target.'
+        'YOUR BONUS POT IS STARVING TO DEATH! Weak numbers everywhere—WORK HARDER, YOU LAZY GOBLIN-FOOD!',
+        'PATHETIC MATH! You’re bleeding coins left and right—FIX THIS MESS IMMEDIATELY!'
       ]
     }
   };
