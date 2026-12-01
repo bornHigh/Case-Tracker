@@ -32,6 +32,164 @@
   let canvas = null;
   let ctx = null;
   let rafId = null;
+  
+  // Ambient Web Audio state (starts on page click, stops immediately on window blur)
+  let weatherAudioCtx = null;
+  let ambientMasterGain = null;
+  let activeAmbientType = '';
+  let activeAmbientNodes = [];
+  let pageFocused = document.hasFocus();
+  let userUnlockedAudio = false;
+
+  // Read sound toggle & volume from CaseFlowSounds or shared localStorage
+  function getSoundSettings() {
+    if (global.CaseFlowSounds && typeof global.CaseFlowSounds.getPrefs === 'function') {
+      const p = global.CaseFlowSounds.getPrefs();
+      return { enabled: p.soundEnabled !== false, volume: typeof p.volume === 'number' ? p.volume : 0.75 };
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        return {
+          enabled: saved.soundEnabled !== false,
+          volume: typeof saved.volume === 'number' ? saved.volume : 0.75
+        };
+      }
+    } catch (e) {}
+    return { enabled: true, volume: 0.75 };
+  }
+
+  // Stop and clean up any currently running ambient weather loops
+  function stopAmbientAudio() {
+    activeAmbientNodes.forEach(node => {
+      try { if (node.stop) node.stop(); } catch (e) {}
+      try { if (node.disconnect) node.disconnect(); } catch (e) {}
+    });
+    activeAmbientNodes = [];
+    activeAmbientType = '';
+  }
+
+  // Trigger a deep, rolling thunder rumble when lightning strikes
+  function playThunderRumble() {
+    const snd = getSoundSettings();
+    if (!weatherEnabled || !snd.enabled || snd.volume <= 0 || !pageFocused || !userUnlockedAudio) return;
+    if (!weatherAudioCtx || weatherAudioCtx.state !== 'running') return;
+
+    const now = weatherAudioCtx.currentTime;
+    const dur = 1.9;
+    const len = Math.floor(weatherAudioCtx.sampleRate * dur);
+    const buf = weatherAudioCtx.createBuffer(1, len, weatherAudioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (weatherAudioCtx.sampleRate * 0.75));
+    }
+
+    const src = weatherAudioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const lowpass = weatherAudioCtx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(160, now);
+    lowpass.frequency.exponentialRampToValueAtTime(55, now + dur);
+
+    const gain = weatherAudioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(snd.volume * 0.42, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    src.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(weatherAudioCtx.destination);
+    src.start(now);
+    src.stop(now + dur + 0.05);
+  }
+
+  // Build or switch continuous ambient sound matching the active weather type
+  function syncAmbientAudio() {
+    const snd = getSoundSettings();
+    const shouldPlay = weatherEnabled && snd.enabled && snd.volume > 0 && pageFocused && userUnlockedAudio;
+
+    if (!shouldPlay) {
+      stopAmbientAudio();
+      return;
+    }
+
+    if (!weatherAudioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      weatherAudioCtx = new Ctx();
+    }
+    if (weatherAudioCtx.state === 'suspended') {
+      weatherAudioCtx.resume().catch(() => {});
+    }
+
+    if (ambientMasterGain) {
+      ambientMasterGain.gain.setTargetAtTime(snd.volume * 0.16, weatherAudioCtx.currentTime, 0.08);
+    }
+
+    if (activeAmbientType === currentWeather && activeAmbientNodes.length) return;
+    stopAmbientAudio();
+
+    const ctxAudio = weatherAudioCtx;
+    const master = ctxAudio.createGain();
+    master.gain.setValueAtTime(snd.volume * 0.16, ctxAudio.currentTime);
+    master.connect(ctxAudio.destination);
+    ambientMasterGain = master;
+    activeAmbientType = currentWeather;
+
+    // Create a 3-second seamless noise buffer for wind, rain, or blizzard textures
+    const bufLen = ctxAudio.sampleRate * 3;
+    const noiseBuf = ctxAudio.createBuffer(1, bufLen, ctxAudio.sampleRate);
+    const out = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) out[i] = Math.random() * 2 - 1;
+
+    const src = ctxAudio.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    const filter = ctxAudio.createBiquadFilter();
+    const lfo = ctxAudio.createOscillator();
+    const lfoGain = ctxAudio.createGain();
+
+    if (currentWeather === 'sunny') {
+      // Soft warm meadow air rustle
+      filter.type = 'bandpass';
+      filter.frequency.value = 420;
+      filter.Q.value = 1.4;
+      lfo.frequency.value = 0.18;
+      lfoGain.gain.value = 110;
+    } else if (currentWeather === 'windy') {
+      // Sweeping whistling gusts
+      filter.type = 'bandpass';
+      filter.frequency.value = 580;
+      filter.Q.value = 3.2;
+      lfo.frequency.value = 0.35;
+      lfoGain.gain.value = 260;
+    } else if (currentWeather === 'blizzard') {
+      // Deep howling arctic gale
+      filter.type = 'bandpass';
+      filter.frequency.value = 480;
+      filter.Q.value = 4.5;
+      lfo.frequency.value = 0.45;
+      lfoGain.gain.value = 290;
+    } else {
+      // Steady rain patter for rainy & thunderstorm
+      filter.type = 'highpass';
+      filter.frequency.value = 1350;
+      filter.Q.value = 0.7;
+      lfo.frequency.value = 0.22;
+      lfoGain.gain.value = 220;
+    }
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    src.connect(filter);
+    filter.connect(master);
+
+    src.start();
+    lfo.start();
+    activeAmbientNodes.push(src, lfo, filter, lfoGain, master);
+  }
 
   // Pick a random item from an array, avoiding the previous value when alternatives exist
   function pickRandomDistinct(list, avoid) {
@@ -251,10 +409,11 @@
 
     // Occasional lightning flash and jagged bolt during Thunderstorm
     if (currentWeather === 'thunderstorm') {
-      if (lightningFlash <= 0 && Math.random() < 0.0055) {
-        lightningFlash = 1.0;
-        lightningBolt = createLightningBolt();
-      }
+       if (lightningFlash <= 0 && Math.random() < 0.0055) {
+   lightningFlash = 1.0;
+   lightningBolt = createLightningBolt();
+   playThunderRumble();
+ }
       if (lightningFlash > 0) {
         ctx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.16})`;
         ctx.fillRect(0, 0, w, h);
@@ -352,12 +511,14 @@
     weatherEnabled = isWeatherEnabled();
     ensureWeatherCanvas();
 
-    if (!weatherEnabled || prefersReducedMotion()) {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
+   if (!weatherEnabled || prefersReducedMotion()) {
+ if (rafId) cancelAnimationFrame(rafId);
+ rafId = null;
+ if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+ stopAmbientAudio();
+ return;
+}
+syncAmbientAudio();
 
     const nextType = forcedType || evaluateRealmWeather();
     if (nextType !== currentWeather || !particles.length) {
@@ -378,15 +539,38 @@
 
     window.addEventListener('resize', resizeCanvas);
 
-    // Sync immediately when Realm Weather is toggled inside the Arcane Sanctum circle
-    window.addEventListener('arcanum:prefsChanged', e => {
-      if (e && e.detail && typeof e.detail.weatherEnabled === 'boolean') {
-        weatherEnabled = e.detail.weatherEnabled;
-      } else {
-        weatherEnabled = isWeatherEnabled();
-      }
-      refreshRealmWeather();
-    });
+   // Start weather audio when the user clicks inside the page
+document.addEventListener('pointerdown', () => {
+ userUnlockedAudio = true;
+ pageFocused = true;
+ syncAmbientAudio();
+}, true);
+
+// Stop weather audio immediately when clicking outside the page or switching windows/tabs
+window.addEventListener('blur', () => {
+ pageFocused = false;
+ stopAmbientAudio();
+});
+window.addEventListener('focus', () => {
+ pageFocused = true;
+ syncAmbientAudio();
+});
+document.addEventListener('visibilitychange', () => {
+ pageFocused = !document.hidden && document.hasFocus();
+ if (!pageFocused) stopAmbientAudio();
+ else syncAmbientAudio();
+});
+
+// Sync immediately when Realm Weather, Arcane Sounds, or Volume changes in the Sanctum circle
+window.addEventListener('arcanum:prefsChanged', e => {
+ if (e && e.detail && typeof e.detail.weatherEnabled === 'boolean') {
+   weatherEnabled = e.detail.weatherEnabled;
+ } else {
+   weatherEnabled = isWeatherEnabled();
+ }
+ refreshRealmWeather();
+ syncAmbientAudio();
+});
 
     // Re-evaluate weather dynamically whenever cases/monits/tabs change
     document.addEventListener('submit', () => setTimeout(() => refreshRealmWeather(), 60), true);
