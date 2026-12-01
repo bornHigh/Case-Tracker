@@ -43,7 +43,7 @@
     return audioCtx;
   }
 
-  // Play a bright two-tone metallic coin "Ka-Ching" chime for positive CSAT (Bounty)
+  // Play a crisp, snappy cash-register "Ka-Ching" coin sound for positive CSAT (Bounty)
   function playCoinKaching() {
     if (!prefs.soundEnabled || prefs.volume <= 0) return;
     const ctx = getAudioContext();
@@ -51,30 +51,51 @@
 
     const now = ctx.currentTime;
     const master = ctx.createGain();
-    master.gain.setValueAtTime(prefs.volume * 0.45, now);
+    // Keep overall gain crisp and polite so it never booms like a gong
+    master.gain.setValueAtTime(prefs.volume * 0.24, now);
     master.connect(ctx.destination);
 
-    // First bright coin clink (B5) followed by higher ring (E6)
-    const notes = [
-      { freq: 987.77, start: 0, dur: 0.14 },
-      { freq: 1318.51, start: 0.075, dur: 0.48 },
-      { freq: 2637.02, start: 0.075, dur: 0.35 }
+    // 1. Short metallic "ka-" drawer/coin click (tiny burst of high-passed noise)
+    const clickLen = Math.floor(ctx.sampleRate * 0.035);
+    const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+    const clickData = clickBuf.getChannelData(0);
+    for (let i = 0; i < clickLen; i++) {
+      clickData[i] = (Math.random() * 2 - 1) * (1 - i / clickLen);
+    }
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = clickBuf;
+    const clickFilter = ctx.createBiquadFilter();
+    clickFilter.type = 'highpass';
+    clickFilter.frequency.setValueAtTime(2400, now);
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.65, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+    clickSrc.connect(clickFilter);
+    clickFilter.connect(clickGain);
+    clickGain.connect(master);
+    clickSrc.start(now);
+
+    // 2. Crisp, bright "-ching!" coin harmonics (high sine bells, fast decay)
+    const chimes = [
+      { freq: 2217.46, start: 0.045, dur: 0.16, vol: 0.75 }, // C#7 sharp coin strike
+      { freq: 2793.83, start: 0.055, dur: 0.22, vol: 0.85 }, // F7 bright shimmer
+      { freq: 4434.92, start: 0.055, dur: 0.12, vol: 0.35 }  // High sparkle overtone
     ];
 
-    notes.forEach(n => {
+    chimes.forEach(c => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(n.freq, now + n.start);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(c.freq, now + c.start);
 
-      gain.gain.setValueAtTime(0.001, now + n.start);
-      gain.gain.exponentialRampToValueAtTime(0.9, now + n.start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+      gain.gain.setValueAtTime(0.0001, now + c.start);
+      gain.gain.exponentialRampToValueAtTime(c.vol, now + c.start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + c.start + c.dur);
 
       osc.connect(gain);
       gain.connect(master);
-      osc.start(now + n.start);
-      osc.stop(now + n.start + n.dur + 0.02);
+      osc.start(now + c.start);
+      osc.stop(now + c.start + c.dur + 0.01);
     });
   }
 
@@ -112,47 +133,63 @@
     osc.stop(now + 0.4);
   }
 
-  // Play a crisp parchment/page tearing sound when banishing a case or archive
+  // Play a realistic ripping parchment/page tear using rapid irregular fiber-snap micro-bursts
   function playPageTear() {
     if (!prefs.soundEnabled || prefs.volume <= 0) return;
     const ctx = getAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const duration = 0.36;
-    const bufferSize = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const duration = 0.42;
+    const sampleRate = ctx.sampleRate;
+    const totalSamples = Math.floor(sampleRate * duration);
+    const buffer = ctx.createBuffer(1, totalSamples, sampleRate);
     const data = buffer.getChannelData(0);
 
-    // Generate ragged modulated noise bursts to mimic paper fibers ripping
-    for (let i = 0; i < bufferSize; i++) {
-      const progress = i / bufferSize;
-      const fiberFlutter = 0.55 + 0.45 * Math.sin(progress * Math.PI * 26);
-      data[i] = (Math.random() * 2 - 1) * fiberFlutter;
+    // Build irregular micro-snaps across the buffer to mimic individual paper fibers ripping
+    let cursor = 0;
+    while (cursor < totalSamples) {
+      const progress = cursor / totalSamples;
+      // Fiber snaps start slightly spaced out, accelerate mid-rip, and taper at the end
+      const gapSamples = Math.floor(sampleRate * (0.003 + Math.random() * 0.009 * (1 - progress * 0.5)));
+      const burstSamples = Math.floor(sampleRate * (0.002 + Math.random() * 0.004));
+      const snapStrength = (0.35 + Math.random() * 0.65) * Math.sin(Math.min(1, progress * 1.15) * Math.PI);
+
+      for (let j = 0; j < burstSamples && (cursor + j) < totalSamples; j++) {
+        const decay = 1 - (j / burstSamples);
+        data[cursor + j] = (Math.random() * 2 - 1) * snapStrength * decay;
+      }
+      cursor += gapSamples + burstSamples;
     }
 
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
-    // Bandpass sweep creates the sharp tearing pitch progression
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(2.4, now);
-    filter.frequency.setValueAtTime(1100, now);
-    filter.frequency.exponentialRampToValueAtTime(3400, now + duration * 0.75);
-    filter.frequency.exponentialRampToValueAtTime(1600, now + duration);
+    // High-pass filter strips low rumble so only crisp paper fiber texture remains
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.setValueAtTime(1400, now);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(prefs.volume * 0.7, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    // Peaking filter emphasizes the dry papery midrange snap around 3.2 kHz
+    const paperBody = ctx.createBiquadFilter();
+    paperBody.type = 'peaking';
+    paperBody.frequency.setValueAtTime(3200, now);
+    paperBody.frequency.linearRampToValueAtTime(4600, now + duration);
+    paperBody.Q.setValueAtTime(1.8, now);
+    paperBody.gain.setValueAtTime(7, now);
 
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(prefs.volume * 0.65, now);
+
+    noise.connect(highpass);
+    highpass.connect(paperBody);
+    paperBody.connect(master);
+    master.connect(ctx.destination);
+
     noise.start(now);
     noise.stop(now + duration + 0.02);
   }
+
   // Inject CSS styles for the large magical Arcane Control Circle modal
   function injectControlCircleStyles() {
     if (document.getElementById('arcanumSanctumStyles')) return;
