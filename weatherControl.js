@@ -117,7 +117,7 @@
     src.stop(now + dur + 0.05);
   }
 
-  // Build or switch continuous ambient sound matching the active weather type
+  // Build or switch soft background ambient sound matching the active weather type
   function syncAmbientAudio() {
     const snd = getSoundSettings();
     const shouldPlay = weatherEnabled && snd.enabled && snd.volume > 0 && pageFocused && userUnlockedAudio;
@@ -136,8 +136,10 @@
       weatherAudioCtx.resume().catch(() => {});
     }
 
+    // Keep ambient bed gentle (0.045 multiplier) so it never overpowers the UI or thunder
+    const targetLevel = snd.volume * (currentWeather === 'rainy' || currentWeather === 'thunderstorm' ? 0.045 : 0.07);
     if (ambientMasterGain) {
-      ambientMasterGain.gain.setTargetAtTime(snd.volume * 0.16, weatherAudioCtx.currentTime, 0.08);
+      ambientMasterGain.gain.setTargetAtTime(targetLevel, weatherAudioCtx.currentTime, 0.1);
     }
 
     if (activeAmbientType === currentWeather && activeAmbientNodes.length) return;
@@ -145,16 +147,23 @@
 
     const ctxAudio = weatherAudioCtx;
     const master = ctxAudio.createGain();
-    master.gain.setValueAtTime(snd.volume * 0.16, ctxAudio.currentTime);
+    master.gain.setValueAtTime(targetLevel, ctxAudio.currentTime);
     master.connect(ctxAudio.destination);
     ambientMasterGain = master;
     activeAmbientType = currentWeather;
 
-    // Create a 3-second seamless noise buffer for wind, rain, or blizzard textures
+    // Create a 3-second warm pink-filtered noise buffer (much softer than raw white noise)
     const bufLen = ctxAudio.sampleRate * 3;
     const noiseBuf = ctxAudio.createBuffer(1, bufLen, ctxAudio.sampleRate);
     const out = noiseBuf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) out[i] = Math.random() * 2 - 1;
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufLen; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      out[i] = (b0 + b1 + b2 + white * 0.08) * 0.45;
+    }
 
     const src = ctxAudio.createBufferSource();
     src.buffer = noiseBuf;
@@ -165,33 +174,33 @@
     const lfoGain = ctxAudio.createGain();
 
     if (currentWeather === 'sunny') {
-      // Soft warm meadow air rustle
+      // Very faint warm breeze
       filter.type = 'bandpass';
-      filter.frequency.value = 420;
-      filter.Q.value = 1.4;
-      lfo.frequency.value = 0.18;
-      lfoGain.gain.value = 110;
+      filter.frequency.value = 380;
+      filter.Q.value = 1.6;
+      lfo.frequency.value = 0.16;
+      lfoGain.gain.value = 90;
     } else if (currentWeather === 'windy') {
-      // Sweeping whistling gusts
+      // Soft sweeping wind gusts
       filter.type = 'bandpass';
-      filter.frequency.value = 580;
-      filter.Q.value = 3.2;
-      lfo.frequency.value = 0.35;
-      lfoGain.gain.value = 260;
-    } else if (currentWeather === 'blizzard') {
-      // Deep howling arctic gale
-      filter.type = 'bandpass';
-      filter.frequency.value = 480;
-      filter.Q.value = 4.5;
-      lfo.frequency.value = 0.45;
-      lfoGain.gain.value = 290;
-    } else {
-      // Steady rain patter for rainy & thunderstorm
-      filter.type = 'highpass';
-      filter.frequency.value = 1350;
-      filter.Q.value = 0.7;
-      lfo.frequency.value = 0.22;
+      filter.frequency.value = 520;
+      filter.Q.value = 3.0;
+      lfo.frequency.value = 0.32;
       lfoGain.gain.value = 220;
+    } else if (currentWeather === 'blizzard') {
+      // Muffled wintry gale
+      filter.type = 'bandpass';
+      filter.frequency.value = 440;
+      filter.Q.value = 3.8;
+      lfo.frequency.value = 0.42;
+      lfoGain.gain.value = 240;
+    } else {
+      // Gentle, warm rainfall patter without harsh high-frequency hiss
+      filter.type = 'bandpass';
+      filter.frequency.value = 920;
+      filter.Q.value = 0.85;
+      lfo.frequency.value = 0.18;
+      lfoGain.gain.value = 140;
     }
 
     lfo.connect(lfoGain);
@@ -382,23 +391,41 @@
     }
   }
 
-  // Generate a jagged branching lightning bolt path across the upper sky
+  // Generate a realistic high-detail jagged lightning filament with fine sub-forks
   function createLightningBolt() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    let x = w * (0.15 + Math.random() * 0.7);
+    let x = w * (0.18 + Math.random() * 0.64);
     let y = 0;
-    const segments = [{ x, y }];
-    const steps = 10 + Math.floor(Math.random() * 6);
-    const stepY = (h * (0.45 + Math.random() * 0.35)) / steps;
+    const main = [{ x, y }];
+    const branches = [];
+    // Many tiny jagged steps create natural sharp kinks instead of straight stick segments
+    const steps = 42 + Math.floor(Math.random() * 14);
+    const totalDrop = h * (0.48 + Math.random() * 0.36);
 
     for (let i = 0; i < steps; i++) {
-      x += (Math.random() - 0.5) * 58;
-      y += stepY;
-      segments.push({ x, y });
+      x += (Math.random() - 0.5) * 18;
+      y += (totalDrop / steps) * (0.55 + Math.random() * 0.9);
+      main.push({ x, y });
+
+      // Spawn 3 to 4 thin jagged side forks that taper off naturally
+      if (i > 5 && i < steps - 6 && branches.length < 4 && Math.random() < 0.16) {
+        let bx = x;
+        let by = y;
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const fork = [{ x: bx, y: by }];
+        const forkSteps = 10 + Math.floor(Math.random() * 8);
+        for (let f = 0; f < forkSteps; f++) {
+          bx += dir * (4 + Math.random() * 9) + (Math.random() - 0.5) * 10;
+          by += (totalDrop / steps) * (0.5 + Math.random() * 0.7);
+          fork.push({ x: bx, y: by });
+        }
+        branches.push(fork);
+      }
     }
-    return segments;
+    return { main, branches, cloudX: main.x };
   }
+
   // Render a single frame of the active weather effect transparently over the UI
   function renderWeatherFrame() {
     if (!weatherEnabled || !canvas || !ctx || prefersReducedMotion()) {
@@ -420,32 +447,62 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Occasional lightning flash and jagged bolt during Thunderstorm
+    // Occasional realistic sheet-lightning flash and tapered hairline bolt during Thunderstorm
     if (currentWeather === 'thunderstorm') {
-       if (lightningFlash <= 0 && Math.random() < 0.0055) {
-   lightningFlash = 1.0;
-   lightningBolt = createLightningBolt();
-   playThunderRumble();
- }
+      if (lightningFlash <= 0 && Math.random() < 0.0055) {
+        lightningFlash = 1.0;
+        lightningBolt = createLightningBolt();
+        playThunderRumble();
+      }
       if (lightningFlash > 0) {
-        ctx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.16})`;
+        // Brief double-strobe flicker mimics real electrical discharge
+        const flicker = (lightningFlash > 0.72 && lightningFlash < 0.84) ? 0.35 : 1.0;
+        const alpha = Math.min(1, lightningFlash * flicker);
+
+        // 1. Storm-cloud burst glow at the top of the sky
+        const originX = (lightningBolt && lightningBolt.cloudX) ? lightningBolt.cloudX : w * 0.5;
+        const cloudGlow = ctx.createRadialGradient(originX, 0, 10, originX, h * 0.12, Math.max(w, h) * 0.55);
+        cloudGlow.addColorStop(0, `rgba(241, 245, 249, ${alpha * 0.34})`);
+        cloudGlow.addColorStop(0.45, `rgba(199, 210, 254, ${alpha * 0.14})`);
+        cloudGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = cloudGlow;
         ctx.fillRect(0, 0, w, h);
 
-        if (lightningBolt && lightningBolt.length > 1) {
+        // 2. Hairline side forks
+        if (lightningBolt && lightningBolt.main && lightningBolt.main.length > 1) {
           ctx.save();
-          ctx.strokeStyle = `rgba(186, 230, 253, ${Math.min(1, lightningFlash * 1.1)})`;
-          ctx.shadowColor = 'rgba(56, 189, 248, 0.95)';
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(lightningBolt[0].x, lightningBolt[0].y);
-          for (let i = 1; i < lightningBolt.length; i++) {
-            ctx.lineTo(lightningBolt[i].x, lightningBolt[i].y);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.strokeStyle = `rgba(226, 232, 240, ${alpha * 0.65})`;
+          ctx.shadowColor = 'rgba(199, 210, 254, 0.7)';
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 0.55;
+          lightningBolt.branches.forEach(fork => {
+            ctx.beginPath();
+            ctx.moveTo(fork.x, fork.y);
+            for (let j = 1; j < fork.length; j++) {
+              ctx.lineTo(fork[j].x, fork[j].y);
+            }
+            ctx.stroke();
+          });
+
+          // 3. Tapered white-hot main filament (thicker at cloud, razor-thin at tip)
+          const pts = lightningBolt.main;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.shadowColor = 'rgba(224, 231, 255, 0.9)';
+          ctx.shadowBlur = 12;
+          for (let i = 1; i < pts.length; i++) {
+            const taper = 1 - (i / pts.length) * 0.75;
+            ctx.lineWidth = Math.max(0.4, 1.55 * taper);
+            ctx.beginPath();
+            ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+            ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
           }
-          ctx.stroke();
           ctx.restore();
         }
-        lightningFlash -= 0.065;
+        lightningFlash -= 0.085;
       }
     }
 
