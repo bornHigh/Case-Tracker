@@ -69,32 +69,45 @@
     activeAmbientType = '';
   }
 
-  // Trigger a deep, rolling thunder rumble when lightning strikes
+   // Trigger a realistic multi-echo rolling thunderclap using deep Brownian rumble
   function playThunderRumble() {
     const snd = getSoundSettings();
     if (!weatherEnabled || !snd.enabled || snd.volume <= 0 || !pageFocused || !userUnlockedAudio) return;
     if (!weatherAudioCtx || weatherAudioCtx.state !== 'running') return;
 
     const now = weatherAudioCtx.currentTime;
-    const dur = 1.9;
-    const len = Math.floor(weatherAudioCtx.sampleRate * dur);
-    const buf = weatherAudioCtx.createBuffer(1, len, weatherAudioCtx.sampleRate);
+    const dur = 3.2;
+    const sr = weatherAudioCtx.sampleRate;
+    const len = Math.floor(sr * dur);
+    const buf = weatherAudioCtx.createBuffer(1, len, sr);
     const data = buf.getChannelData(0);
+
+    // Build deep Brownian noise (integrated random walk) for authentic heavy thunder bass
+    let lastOut = 0;
     for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (weatherAudioCtx.sampleRate * 0.75));
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.04 * white) / 1.04;
+      data[i] = lastOut * 3.2;
     }
 
     const src = weatherAudioCtx.createBufferSource();
     src.buffer = buf;
 
+    // Low-pass filter keeps the rumble deep, chest-shaking, and free of static hiss
     const lowpass = weatherAudioCtx.createBiquadFilter();
     lowpass.type = 'lowpass';
-    lowpass.frequency.setValueAtTime(160, now);
-    lowpass.frequency.exponentialRampToValueAtTime(55, now + dur);
+    lowpass.frequency.setValueAtTime(190, now);
+    lowpass.frequency.exponentialRampToValueAtTime(62, now + dur);
 
+    // Shape multi-peak rolling thunder swells (initial crack + 3 rolling echoes)
     const gain = weatherAudioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(snd.volume * 0.42, now + 0.08);
+    const peak = snd.volume * 0.55;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.35, now + 0.35);
+    gain.gain.linearRampToValueAtTime(peak * 0.72, now + 0.65);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.22, now + 1.15);
+    gain.gain.linearRampToValueAtTime(peak * 0.45, now + 1.55);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     src.connect(lowpass);
