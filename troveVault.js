@@ -239,7 +239,7 @@
       'success'
     );
   }
-  // Inject self-contained CSS for the Celestial Astrolabe Trove Seal & Toast
+    // Inject self-contained CSS for the Celestial Astrolabe Trove Seal & Toast
   function injectTroveStyles() {
     if (document.getElementById('astralTroveStyles')) return;
     const style = document.createElement('style');
@@ -260,8 +260,8 @@
       .trove-backdrop.hidden { display: none !important; }
       .trove-astrolabe-wrap {
         position: relative;
-        width: 450px;
-        height: 450px;
+        width: 460px;
+        height: 460px;
         max-width: 94vw;
         max-height: 94vw;
         display: grid;
@@ -296,12 +296,12 @@
       .trove-core {
         position: relative;
         z-index: 2;
-        width: 282px;
-        height: 282px;
-        max-width: 68vw;
-        max-height: 68vw;
+        width: 292px;
+        height: 292px;
+        max-width: 70vw;
+        max-height: 70vw;
         border-radius: 50%;
-        padding: 20px 22px;
+        padding: 18px 22px;
         background:
           radial-gradient(circle at 50% 18%, rgba(52, 211, 153, 0.22), transparent 58%),
           radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.18), transparent 55%),
@@ -314,7 +314,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 9px;
+        gap: 7px;
         text-align: center;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
       }
@@ -326,7 +326,7 @@
           0 0 34px rgba(254, 240, 138, 0.65);
       }
       .trove-eyebrow {
-        font-size: 9.5px;
+        font-size: 9px;
         letter-spacing: 0.16em;
         color: #6ee7b7;
         font-weight: 800;
@@ -334,31 +334,31 @@
       }
       .trove-title {
         font-family: 'Cinzel', Georgia, serif;
-        font-size: 17px;
+        font-size: 16.5px;
         font-weight: 700;
         color: #fef08a;
         text-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
         line-height: 1.15;
       }
       .trove-sub {
-        font-size: 10.5px;
-        line-height: 1.3;
+        font-size: 10px;
+        line-height: 1.28;
         color: #bae6fd;
-        max-width: 205px;
+        max-width: 210px;
       }
       .trove-btn-stack {
         display: flex;
         flex-direction: column;
-        gap: 7px;
+        gap: 6px;
         width: 100%;
-        max-width: 196px;
+        max-width: 198px;
         margin-top: 2px;
       }
       .trove-action-btn {
         width: 100%;
-        padding: 7px 12px;
+        padding: 6px 12px;
         border-radius: 999px;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 800;
         letter-spacing: 0.03em;
         cursor: pointer;
@@ -368,21 +368,31 @@
         background: linear-gradient(135deg, #34d399 0%, #059669 100%);
         color: #031b14;
         border-color: #a7f3d0;
-        box-shadow: 0 4px 16px rgba(16, 185, 129, 0.42);
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
       }
       .trove-btn-seal:hover { filter: brightness(1.08); }
       .trove-btn-unseal {
         background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
         color: #041322;
         border-color: #bae6fd;
-        box-shadow: 0 4px 16px rgba(56, 189, 248, 0.42);
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);
       }
       .trove-btn-unseal:hover { filter: brightness(1.08); }
+      .trove-btn-csv {
+        background: rgba(15, 28, 48, 0.92);
+        color: #e0f2fe;
+        border-color: rgba(125, 211, 252, 0.45);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      }
+      .trove-btn-csv:hover {
+        border-color: #fef08a;
+        color: #fef08a;
+      }
       .trove-close-btn {
         margin-top: 2px;
         padding: 4px 16px;
         border-radius: 999px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
         background: rgba(254, 240, 138, 0.14);
         color: #fef08a;
@@ -455,6 +465,15 @@
     reader.readAsText(file);
   }
 
+  // Trigger the existing hidden #exportBtn so CSV export remains 100% intact
+  function triggerCsvExport() {
+    const legacyExportBtn = document.getElementById('exportBtn');
+    if (legacyExportBtn) {
+      legacyExportBtn.click();
+      showTroveToast('Active month exported to CSV scroll.', 'success');
+    }
+  }
+
   // Build the Celestial Astrolabe Trove Seal modal
   function createTroveModal() {
     if (document.getElementById('astralTroveModal')) return;
@@ -500,10 +519,11 @@
         <div id="troveDropCore" class="trove-core">
           <div class="trove-eyebrow">✦ CELESTIAL ASTROLABE ✦</div>
           <div class="trove-title">Astral Trove</div>
-          <div class="trove-sub">Seal your entire realm into a scroll, or drop a Trove file here to merge by Case ID.</div>
+          <div class="trove-sub">Seal your realm state, drop a Trove file to merge by Case ID, or export CSV.</div>
           <div class="trove-btn-stack">
-            <button type="button" id="troveExportBtn" class="trove-action-btn trove-btn-seal">⬇ Seal Trove (Backup)</button>
+            <button type="button" id="troveExportBtn" class="trove-action-btn trove-btn-seal">⬇ Seal Trove (State)</button>
             <button type="button" id="troveImportBtn" class="trove-action-btn trove-btn-unseal">⬆ Unseal Trove (Merge)</button>
+            <button type="button" id="troveCsvBtn" class="trove-action-btn trove-btn-csv">📄 Export CSV (Month)</button>
           </div>
           <input type="file" id="troveFileInput" accept=".json,application/json" style="display:none;" />
           <button type="button" id="troveCloseBtn" class="trove-close-btn">Close Vault</button>
@@ -517,6 +537,7 @@
 
     document.getElementById('troveExportBtn').addEventListener('click', exportTroveBackup);
     document.getElementById('troveImportBtn').addEventListener('click', () => fileInput.click());
+    document.getElementById('troveCsvBtn').addEventListener('click', triggerCsvExport);
     fileInput.addEventListener('change', e => {
       if (e.target.files && e.target.files[0]) {
         handleTroveFile(e.target.files[0]);
@@ -556,18 +577,21 @@
     if (modal) modal.classList.remove('hidden');
   }
 
-  // Inject Trove button into header and enable seamless page-wide JSON drop
+  // Replace standalone Export CSV header button with ✦ Trove and bind page-wide JSON drop
   document.addEventListener('DOMContentLoaded', () => {
     createTroveModal();
 
     const headerActions = document.querySelector('.header-actions');
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+      exportBtn.style.display = 'none';
+    }
     if (headerActions && !document.getElementById('troveHeaderBtn')) {
       const troveBtn = document.createElement('button');
       troveBtn.type = 'button';
       troveBtn.id = 'troveHeaderBtn';
       troveBtn.className = 'btn-secondary';
       troveBtn.textContent = '✦ Trove';
-      const exportBtn = document.getElementById('exportBtn');
       if (exportBtn) {
         headerActions.insertBefore(troveBtn, exportBtn);
       } else {
